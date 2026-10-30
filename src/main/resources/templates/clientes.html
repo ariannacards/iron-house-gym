@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Clientes | Iron House Gym</title>
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <style>
+        .clientes-toolbar{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:22px 0 16px}
+        .busqueda{display:flex;gap:8px;flex:1;max-width:600px}
+        .busqueda input{flex:1;min-width:160px;padding:11px 13px;border:1px solid #ddd;border-radius:7px;background:#fff;font-size:12px}
+        .btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 14px;border:0;border-radius:7px;background:#e60020;color:#fff;text-decoration:none;font-size:12px;font-weight:bold;cursor:pointer}
+        .btn-sec{background:#111;color:#fff}
+        .tabla-panel{background:#fff;border:1px solid #e6e6e6;border-radius:11px;overflow:hidden}
+        .tabla-cabecera{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:18px 20px;border-bottom:1px solid #eee}
+        .tabla-cabecera h2{margin:0;font-size:16px}.tabla-cabecera p{margin:5px 0 0;color:#777;font-size:12px}
+        .tabla-scroll{overflow-x:auto} table{width:100%;border-collapse:collapse;font-size:12px} th{background:#fff6f7;color:#333;text-align:left;font-size:11px} th,td{padding:14px 16px;border-bottom:1px solid #eee;white-space:nowrap} tbody tr:hover{background:#fafafa}
+        .estado{display:inline-block;padding:5px 8px;border-radius:20px;font-size:10px;font-weight:bold}.activo{background:#e7f7ed;color:#13783b}.inactivo{background:#eee;color:#555}.sin-resultados{text-align:center;padding:35px 15px;color:#777;font-size:13px}
+        .flash{margin:12px 0;padding:11px 13px;background:#e7f7ed;color:#13783b;border-radius:7px;font-size:12px}
+        @media(max-width:700px){.busqueda{max-width:none;width:100%}.clientes-toolbar .btn{width:100%}th,td{padding:12px}}
+    </style>
+<link rel="stylesheet" th:href="@{/css/modulos.css}">
+<link rel="stylesheet" th:href="@{/css/validaciones.css}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/modulos :: sidebar('clientes')}"></aside>
+    <main class="main">
+        <header class="topbar"><span>IRON HOUSE / CLIENTES</span><div class="user-info"><div class="avatar" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">U</div><div><strong th:text="${#authentication.name}">Usuario</strong><small sec:authentication="principal.authorities">Rol</small></div></div></header>
+        <section class="content">
+            <p class="eyebrow">GESTIÓN DE CLIENTES</p>
+            <h1>Clientes</h1>
+            <p class="subtitle">Consulta los clientes registrados y sus datos principales.</p>
+            <div class="clientes-toolbar">
+                <form class="busqueda" th:action="@{/clientes}" method="get">
+                    <input type="search" name="buscar" placeholder="Buscar por nombre, código, documento o correo" th:value="${buscar}">
+                    <button class="btn btn-sec" type="submit">Buscar</button>
+                    <a class="btn btn-sec" th:href="@{/clientes}">Limpiar</a>
+                </form>
+                <a class="btn" sec:authorize="hasRole('RECEPCION')" th:href="@{/clientes/nuevo}">+ Registrar cliente</a>
+            </div>
+            <div class="tabla-panel">
+                <div class="tabla-cabecera"><div><h2>Listado de clientes</h2><p th:text="|${cantidadClientes} resultado(s)|">0 resultados</p></div></div>
+                <div class="tabla-scroll">
+                    <table>
+                        <thead><tr><th>CÓDIGO</th><th>NOMBRE COMPLETO</th><th>DOCUMENTO</th><th>CORREO</th><th>ESTADO</th><th>ACCIONES</th></tr></thead>
+                        <tbody>
+                        <tr th:each="cliente : ${clientes}">
+                            <td th:text="${cliente.codigo}">CLI-001</td>
+                            <td th:text="${cliente.nombre}">Nombre del cliente</td>
+                            <td th:text="${cliente.documento != null ? cliente.documento : '—'}">—</td>
+                            <td th:text="${cliente.correo}">correo@ejemplo.com</td>
+                            <td><span class="estado" th:classappend="${cliente.activo ? ' activo' : ' inactivo'}" th:text="${cliente.activo ? 'Activo' : 'Inactivo'}">Activo</span></td>
+<td><a class="text-link" th:href="@{/clientes/{id}(id=${cliente.id})}" th:aria-label="|Ver detalle de ${cliente.nombre}|">Ver detalle →</a></td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(clientes)}"><td colspan="6" class="sin-resultados">No se encontraron clientes. Registra un cliente nuevo o cambia el término de búsqueda.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/validaciones.js}" defer></script></body>
+</html>

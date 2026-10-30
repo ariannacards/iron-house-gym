@@ -1,0 +1,2042 @@
+[
+  [
+    "RF01",
+    "RF01_CP01",
+    "Regla",
+    "Cuenta ana@ironhousegym.local activa, rol Cliente; contraseña de prueba BCrypt.",
+    "Ingresar credenciales correctas.",
+    "Autenticación concedida, correo normalizado y autoridad ROLE_CLIENTE.",
+    "PASA",
+    "RF01AccesoTddTest.RF01_CP01_accesoValido"
+  ],
+  [
+    "RF01",
+    "RF01_CP02",
+    "Regla",
+    "DAO falso sin noexiste@ironhousegym.local.",
+    "Intentar acceso con esa cuenta.",
+    "BadCredentialsException; acceso denegado.",
+    "PASA",
+    "RF01AccesoTddTest.RF01_CP02_cuentaNoRegistrada"
+  ],
+  [
+    "RF01",
+    "RF01_CP03",
+    "Regla",
+    "Cuenta de prueba activo=false.",
+    "Intentar acceso con la contraseña correcta.",
+    "DisabledException; la cuenta permanece inactiva.",
+    "PASA",
+    "RF01AccesoTddTest.RF01_CP03_cuentaInactiva"
+  ],
+  [
+    "RF01",
+    "RF01_CP04",
+    "Regla",
+    "Cuenta bloqueada hasta ahora + 15 minutos.",
+    "Intentar acceso con la contraseña correcta.",
+    "LockedException; se conserva el bloqueo vigente.",
+    "PASA",
+    "RF01AccesoTddTest.RF01_CP04_cuentaBloqueada"
+  ],
+  [
+    "RF01",
+    "RF01_CP05",
+    "Regla",
+    "Bloqueo vencido; intentos fallidos=3.",
+    "Autenticar con credenciales válidas.",
+    "Acceso concedido, bloqueo=null e intentos=0; guarda en DAO falso.",
+    "PASA",
+    "RF01AccesoTddTest.RF01_CP05_bloqueoVencido"
+  ],
+  [
+    "RF01",
+    "RF01_CP06",
+    "Regla",
+    "Cuenta activa y contraseña de prueba distinta.",
+    "Ingresar OtraClave2026! en el proveedor.",
+    "BadCredentialsException; sin autenticación concedida.",
+    "PASA",
+    "RF01AccesoTddTest.RF01_CP06_claveIncorrecta"
+  ],
+  [
+    "RF01",
+    "RF01_CP07",
+    "Infraestructura",
+    "DAO falso configurado para fallar.",
+    "Intentar autenticar la cuenta.",
+    "InternalAuthenticationServiceException; no se concede acceso.",
+    "PASA",
+    "RF01AccesoTddTest.RF01_CP07_falloDeInfraestructura"
+  ],
+  [
+    "RF01",
+    "RF01_CP08",
+    "Regla",
+    "Cuenta guardada con correo en minúsculas.",
+    "Consultar con ANA@IRONHOUSEGYM.LOCAL y espacios externos.",
+    "Retorna el usuario normalizado y habilitado.",
+    "PASA",
+    "RF01AccesoTddTest.RF01_CP08_normalizaCorreo"
+  ],
+  [
+    "RF02",
+    "RF02_CP01",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Cerrar sesión» con datos válidos.",
+    "Cumple el resultado definido en RF02; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF02",
+    "RF02_CP02",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF02",
+    "RF02_CP03",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF02",
+    "RF02_CP04",
+    "Infraestructura",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF03",
+    "RF03_CP01",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Registrar personal» con datos válidos.",
+    "Cumple el resultado definido en RF03; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF03",
+    "RF03_CP02",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF03",
+    "RF03_CP03",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF03",
+    "RF03_CP04",
+    "Infraestructura",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF04",
+    "RF04_CP01",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Asignar roles» con datos válidos.",
+    "Cumple el resultado definido en RF04; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF04",
+    "RF04_CP02",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF04",
+    "RF04_CP03",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF04",
+    "RF04_CP04",
+    "Infraestructura",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF05",
+    "RF05_CP01",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Editar cuentas» con datos válidos.",
+    "Cumple el resultado definido en RF05; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF05",
+    "RF05_CP02",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF05",
+    "RF05_CP03",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF05",
+    "RF05_CP04",
+    "Infraestructura",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF06",
+    "RF06_CP01",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Activar o desactivar cuentas» con datos válidos.",
+    "Cumple el resultado definido en RF06; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF06",
+    "RF06_CP02",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF06",
+    "RF06_CP03",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF06",
+    "RF06_CP04",
+    "Infraestructura",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF07",
+    "RF07_CP01",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Crear acceso del cliente» con datos válidos.",
+    "Cumple el resultado definido en RF07; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "RegistroClienteCompletoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF07",
+    "RF07_CP02",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "RegistroClienteCompletoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF07",
+    "RF07_CP03",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "RegistroClienteCompletoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF07",
+    "RF07_CP04",
+    "Infraestructura",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "RegistroClienteCompletoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF08",
+    "RF08_CP01",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Cambiar contraseña» con datos válidos.",
+    "Cumple el resultado definido en RF08; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF08",
+    "RF08_CP02",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF08",
+    "RF08_CP03",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF08",
+    "RF08_CP04",
+    "Infraestructura",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF09",
+    "RF09_CP01",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Avisar contraseña temporal» con datos válidos.",
+    "Cumple el resultado definido en RF09; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF09",
+    "RF09_CP02",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF09",
+    "RF09_CP03",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF09",
+    "RF09_CP04",
+    "Infraestructura",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF10",
+    "RF10_CP01",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Restablecer contraseña» con datos válidos.",
+    "Cumple el resultado definido en RF10; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF10",
+    "RF10_CP02",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF10",
+    "RF10_CP03",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF10",
+    "RF10_CP04",
+    "Infraestructura",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "UsuarioServiceRegistroTest / UsuarioServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF11",
+    "RF11_CP01",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Validar cuenta activa» con datos válidos.",
+    "Cumple el resultado definido en RF11; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "RF01AccesoTddTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF11",
+    "RF11_CP02",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "RF01AccesoTddTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF11",
+    "RF11_CP03",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "RF01AccesoTddTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF11",
+    "RF11_CP04",
+    "Infraestructura",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "RF01AccesoTddTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF12",
+    "RF12_CP01",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Restringir por rol» con datos válidos.",
+    "Cumple el resultado definido en RF12; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF12",
+    "RF12_CP02",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF12",
+    "RF12_CP03",
+    "Regla",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF12",
+    "RF12_CP04",
+    "Infraestructura",
+    "Cuenta de Todos autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF13",
+    "RF13_CP01",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Registrar cliente» con datos válidos.",
+    "Cumple el resultado definido en RF13; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "RegistroClienteCompletoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF13",
+    "RF13_CP02",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "RegistroClienteCompletoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF13",
+    "RF13_CP03",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "RegistroClienteCompletoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF13",
+    "RF13_CP04",
+    "Infraestructura",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "RegistroClienteCompletoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF14",
+    "RF14_CP01",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Editar datos del cliente» con datos válidos.",
+    "Cumple el resultado definido en RF14; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF14",
+    "RF14_CP02",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF14",
+    "RF14_CP03",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF14",
+    "RF14_CP04",
+    "Infraestructura",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF15",
+    "RF15_CP01",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Buscar clientes» con datos válidos.",
+    "Cumple el resultado definido en RF15; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF15",
+    "RF15_CP02",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF15",
+    "RF15_CP03",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF15",
+    "RF15_CP04",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF16",
+    "RF16_CP01",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Consultar cliente» con datos válidos.",
+    "Cumple el resultado definido en RF16; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF16",
+    "RF16_CP02",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF16",
+    "RF16_CP03",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF16",
+    "RF16_CP04",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF17",
+    "RF17_CP01",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Gestionar tipos de membresía» con datos válidos.",
+    "Cumple el resultado definido en RF17; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF17",
+    "RF17_CP02",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF17",
+    "RF17_CP03",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF17",
+    "RF17_CP04",
+    "Infraestructura",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF18",
+    "RF18_CP01",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Registrar membresía» con datos válidos.",
+    "Cumple el resultado definido en RF18; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF18",
+    "RF18_CP02",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF18",
+    "RF18_CP03",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF18",
+    "RF18_CP04",
+    "Infraestructura",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF19",
+    "RF19_CP01",
+    "Regla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Consultar estado de membresía» con datos válidos.",
+    "Cumple el resultado definido en RF19; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF19",
+    "RF19_CP02",
+    "Regla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF19",
+    "RF19_CP03",
+    "Regla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF19",
+    "RF19_CP04",
+    "Infraestructura",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF20",
+    "RF20_CP01",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Consultar vigentes y vencidas» con datos válidos.",
+    "Cumple el resultado definido en RF20; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF20",
+    "RF20_CP02",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF20",
+    "RF20_CP03",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF20",
+    "RF20_CP04",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF21",
+    "RF21_CP01",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Consultar bajas de membresía» con datos válidos.",
+    "Cumple el resultado definido en RF21; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF21",
+    "RF21_CP02",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF21",
+    "RF21_CP03",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF21",
+    "RF21_CP04",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "MembresiaServiceTest / CatalogoServiceTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF22",
+    "RF22_CP01",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Historial de membresías» con datos válidos.",
+    "Cumple el resultado definido en RF22; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF22",
+    "RF22_CP02",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF22",
+    "RF22_CP03",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF22",
+    "RF22_CP04",
+    "Pantalla",
+    "Cuenta de Personal autorizado autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF23",
+    "RF23_CP01",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Evaluación inicial» con datos válidos.",
+    "Cumple el resultado definido en RF23; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF23",
+    "RF23_CP02",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF23",
+    "RF23_CP03",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF23",
+    "RF23_CP04",
+    "Infraestructura",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF24",
+    "RF24_CP01",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Actualizar evaluación» con datos válidos.",
+    "Cumple el resultado definido en RF24; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF24",
+    "RF24_CP02",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF24",
+    "RF24_CP03",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF24",
+    "RF24_CP04",
+    "Infraestructura",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF25",
+    "RF25_CP01",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Seleccionar B-Experience» con datos válidos.",
+    "Cumple el resultado definido en RF25; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF25",
+    "RF25_CP02",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF25",
+    "RF25_CP03",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF25",
+    "RF25_CP04",
+    "Infraestructura",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF26",
+    "RF26_CP01",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Crear rutina» con datos válidos.",
+    "Cumple el resultado definido en RF26; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF26",
+    "RF26_CP02",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF26",
+    "RF26_CP03",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF26",
+    "RF26_CP04",
+    "Infraestructura",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF27",
+    "RF27_CP01",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Agregar ejercicios» con datos válidos.",
+    "Cumple el resultado definido en RF27; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF27",
+    "RF27_CP02",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF27",
+    "RF27_CP03",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF27",
+    "RF27_CP04",
+    "Infraestructura",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF28",
+    "RF28_CP01",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Planificar ejercicios y sesiones» con datos válidos.",
+    "Cumple el resultado definido en RF28; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF28",
+    "RF28_CP02",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF28",
+    "RF28_CP03",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF28",
+    "RF28_CP04",
+    "Infraestructura",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF29",
+    "RF29_CP01",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Asignar rutina» con datos válidos.",
+    "Cumple el resultado definido en RF29; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF29",
+    "RF29_CP02",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF29",
+    "RF29_CP03",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF29",
+    "RF29_CP04",
+    "Infraestructura",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF30",
+    "RF30_CP01",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Modificar rutina» con datos válidos.",
+    "Cumple el resultado definido en RF30; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF30",
+    "RF30_CP02",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF30",
+    "RF30_CP03",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF30",
+    "RF30_CP04",
+    "Infraestructura",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF31",
+    "RF31_CP01",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Publicar rutina» con datos válidos.",
+    "Cumple el resultado definido en RF31; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF31",
+    "RF31_CP02",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF31",
+    "RF31_CP03",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF31",
+    "RF31_CP04",
+    "Infraestructura",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF32",
+    "RF32_CP01",
+    "Pantalla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Mis clientes asignados» con datos válidos.",
+    "Cumple el resultado definido en RF32; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF32",
+    "RF32_CP02",
+    "Pantalla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF32",
+    "RF32_CP03",
+    "Pantalla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF32",
+    "RF32_CP04",
+    "Pantalla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF33",
+    "RF33_CP01",
+    "Pantalla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Consultar rutina publicada» con datos válidos.",
+    "Cumple el resultado definido en RF33; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF33",
+    "RF33_CP02",
+    "Pantalla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF33",
+    "RF33_CP03",
+    "Pantalla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF33",
+    "RF33_CP04",
+    "Pantalla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF34",
+    "RF34_CP01",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Registrar y confirmar entrenamiento» con datos válidos.",
+    "Cumple el resultado definido en RF34; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF34",
+    "RF34_CP02",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF34",
+    "RF34_CP03",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF34",
+    "RF34_CP04",
+    "Infraestructura",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF35",
+    "RF35_CP01",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Resultados por ejercicio» con datos válidos.",
+    "Cumple el resultado definido en RF35; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF35",
+    "RF35_CP02",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF35",
+    "RF35_CP03",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF35",
+    "RF35_CP04",
+    "Infraestructura",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF36",
+    "RF36_CP01",
+    "Pantalla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Historial de entrenamiento» con datos válidos.",
+    "Cumple el resultado definido en RF36; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF36",
+    "RF36_CP02",
+    "Pantalla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF36",
+    "RF36_CP03",
+    "Pantalla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF36",
+    "RF36_CP04",
+    "Pantalla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF37",
+    "RF37_CP01",
+    "Pantalla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Seguimiento del entrenador» con datos válidos.",
+    "Cumple el resultado definido en RF37; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF37",
+    "RF37_CP02",
+    "Pantalla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF37",
+    "RF37_CP03",
+    "Pantalla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF37",
+    "RF37_CP04",
+    "Pantalla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF38",
+    "RF38_CP01",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Resumen del progreso» con datos válidos.",
+    "Cumple el resultado definido en RF38; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "Sin test específico (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF38",
+    "RF38_CP02",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "Sin test específico (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF38",
+    "RF38_CP03",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "Sin test específico (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF38",
+    "RF38_CP04",
+    "Infraestructura",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "Sin test específico (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF39",
+    "RF39_CP01",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Limitar datos del entrenador» con datos válidos.",
+    "Cumple el resultado definido en RF39; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF39",
+    "RF39_CP02",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF39",
+    "RF39_CP03",
+    "Regla",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF39",
+    "RF39_CP04",
+    "Infraestructura",
+    "Cuenta de Entrenador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "EntrenamientoFlowTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF40",
+    "RF40_CP01",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Registrar solicitud de baja» con datos válidos.",
+    "Cumple el resultado definido en RF40; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF40",
+    "RF40_CP02",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF40",
+    "RF40_CP03",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF40",
+    "RF40_CP04",
+    "Infraestructura",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF41",
+    "RF41_CP01",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Motivo y datos de la baja» con datos válidos.",
+    "Cumple el resultado definido en RF41; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF41",
+    "RF41_CP02",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF41",
+    "RF41_CP03",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF41",
+    "RF41_CP04",
+    "Infraestructura",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF42",
+    "RF42_CP01",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Estado pendiente inicial» con datos válidos.",
+    "Cumple el resultado definido en RF42; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF42",
+    "RF42_CP02",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF42",
+    "RF42_CP03",
+    "Regla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF42",
+    "RF42_CP04",
+    "Infraestructura",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF43",
+    "RF43_CP01",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Consultar solicitudes» con datos válidos.",
+    "Cumple el resultado definido en RF43; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF43",
+    "RF43_CP02",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF43",
+    "RF43_CP03",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF43",
+    "RF43_CP04",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF44",
+    "RF44_CP01",
+    "Pantalla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Consultar bajas pendientes» con datos válidos.",
+    "Cumple el resultado definido en RF44; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF44",
+    "RF44_CP02",
+    "Pantalla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF44",
+    "RF44_CP03",
+    "Pantalla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF44",
+    "RF44_CP04",
+    "Pantalla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF45",
+    "RF45_CP01",
+    "Pantalla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Detalle previo a decisión» con datos válidos.",
+    "Cumple el resultado definido en RF45; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF45",
+    "RF45_CP02",
+    "Pantalla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF45",
+    "RF45_CP03",
+    "Pantalla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF45",
+    "RF45_CP04",
+    "Pantalla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF46",
+    "RF46_CP01",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Aprobar baja solo administrador» con datos válidos.",
+    "Cumple el resultado definido en RF46; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF46",
+    "RF46_CP02",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF46",
+    "RF46_CP03",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF46",
+    "RF46_CP04",
+    "Infraestructura",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF47",
+    "RF47_CP01",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Actualizar membresía dada de baja» con datos válidos.",
+    "Cumple el resultado definido en RF47; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF47",
+    "RF47_CP02",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF47",
+    "RF47_CP03",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF47",
+    "RF47_CP04",
+    "Infraestructura",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF48",
+    "RF48_CP01",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Buscar historial de bajas» con datos válidos.",
+    "Cumple el resultado definido en RF48; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF48",
+    "RF48_CP02",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF48",
+    "RF48_CP03",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF48",
+    "RF48_CP04",
+    "Pantalla",
+    "Cuenta de Recepción autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "SolicitudBajaServiceTest / PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF49",
+    "RF49_CP01",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Auditoría de acciones» con datos válidos.",
+    "Cumple el resultado definido en RF49; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF49",
+    "RF49_CP02",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF49",
+    "RF49_CP03",
+    "Regla",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF49",
+    "RF49_CP04",
+    "Infraestructura",
+    "Cuenta de Administrador autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "PantallasTest (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF50",
+    "RF50_CP01",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Ejecutar «Calendario y métricas mensuales» con datos válidos.",
+    "Cumple el resultado definido en RF50; conserva las relaciones y los permisos indicados.",
+    "No ejecutado como CP individual",
+    "Sin test específico (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF50",
+    "RF50_CP02",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Dejar vacío un dato requerido o consultar sin registros.",
+    "No guarda datos inválidos; si es una consulta vacía, muestra su estado vacío.",
+    "No ejecutado como CP individual",
+    "Sin test específico (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF50",
+    "RF50_CP03",
+    "Regla",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Intentar la operación con un rol no autorizado o estado incompatible.",
+    "Deniega la operación; no modifica registros ajenos.",
+    "No ejecutado como CP individual",
+    "Sin test específico (referencia, no equivalencia de ejecución)"
+  ],
+  [
+    "RF50",
+    "RF50_CP04",
+    "Infraestructura",
+    "Cuenta de Cliente autorizada; datos de prueba del gimnasio, sin datos personales reales.",
+    "Simular una falla de almacenamiento o comprobar navegación de regreso.",
+    "No confirma una operación fallida; permite volver a una pantalla válida.",
+    "No ejecutado como CP individual",
+    "Sin test específico (referencia, no equivalencia de ejecución)"
+  ]
+]

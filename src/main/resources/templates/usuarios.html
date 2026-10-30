@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestión de usuarios | Iron House Gym</title>
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <style>
+        .admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
+        .admin-head .subtitle{margin:7px 0 0}
+        .admin-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:11px 17px;border:0;border-radius:8px;background:#ed001b;color:#fff;text-decoration:none;font-weight:700;font-size:12px;cursor:pointer}
+        .admin-btn:hover{background:#ce0018}
+        .filters-card{background:#fff;border:1px solid #e5e5e5;border-radius:12px;padding:22px;margin-top:20px}
+        .filters{display:grid;grid-template-columns:minmax(220px,1.6fr) minmax(150px,.9fr) minmax(150px,.9fr) auto;gap:12px;margin-bottom:16px}
+        .filters input,.filters select{width:100%;min-width:0;padding:11px 13px;border:1px solid #d9d9d9;border-radius:7px;background:#fff;color:#222;font-size:13px}
+        .filters .filter-button{padding:11px 16px;border:1px solid #ddd;background:#fff;border-radius:7px;font-size:12px;cursor:pointer}
+        .table-wrap{overflow-x:auto}
+        .users-table{width:100%;border-collapse:collapse;min-width:850px;font-size:12px}
+        .users-table th{background:#f4f4f4;color:#666;text-align:left;letter-spacing:.5px;font-size:10px;padding:13px 12px;white-space:nowrap}
+        .users-table th:first-child{border-radius:7px 0 0 7px}.users-table th:last-child{border-radius:0 7px 7px 0}
+        .users-table td{padding:15px 12px;border-bottom:1px solid #e9e9e9;vertical-align:middle;white-space:nowrap}
+        .users-table tr:last-child td{border-bottom:0}
+        .user-name{display:flex;align-items:center;gap:10px;font-weight:700}
+        .user-avatar{height:30px;width:30px;border-radius:50%;background:#111;color:#fff;display:inline-flex;align-items:center;justify-content:center;font-size:10px;flex-shrink:0}
+        .user-code{color:#777}
+        .role-text{color:#303030}
+        .status-pill{display:inline-flex;align-items:center;gap:6px;border-radius:20px;background:#e1f5e9;color:#147d49;padding:5px 9px;font-size:10px;font-weight:700}
+        .status-pill:before{content:"";width:5px;height:5px;border-radius:50%;background:currentColor}
+        .status-pill.off{background:#eee;color:#555}
+        .actions{display:flex;align-items:center;gap:12px}
+        .actions a,.action-link{background:none;border:0;padding:0;color:#555;text-decoration:none;font-size:11px;cursor:pointer}
+        .actions a:first-child{font-weight:700;color:#222}
+        .actions a:hover,.action-link:hover{color:#ed001b}
+        .action-form{display:inline-flex;margin:0}
+        .protected{font-size:10px;color:#888}
+        .empty-row{text-align:center;color:#777;padding:35px!important}
+        .toast{position:relative;margin:0 0 18px;padding:13px 17px;background:#111;color:#fff;border-radius:9px;font-size:12px;box-shadow:0 8px 24px #0002}
+        .toast:before{content:"✓";color:#63dfa2;font-weight:700;margin-right:10px}
+        .error-alert{padding:12px 15px;margin-bottom:16px;background:#fff0f1;color:#b40019;border-radius:8px;font-size:12px}
+        @media(max-width:1000px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
+        @media(max-width:600px){.filters{grid-template-columns:1fr}.filters input{grid-column:auto}.filters-card{padding:12px}.content{padding:18px 12px}}
+    </style>
+<link rel="stylesheet" th:href="@{/css/validaciones.css}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/modulos :: sidebar('usuarios')}"></aside>
+
+    <main class="main">
+        <header class="topbar">
+            <span>IRON HOUSE / USUARIOS</span>
+            <div class="user-info"><div class="avatar" th:text="${#strings.substring(nombreAdministrador,0,1).toUpperCase()}">A</div><div><strong th:text="${nombreAdministrador}">Administrador</strong><small>Administrador</small></div></div>
+        </header>
+
+        <section class="content">
+            <div th:if="${mensajeToast}" class="toast" role="status" th:text="${mensajeToast}"></div>
+            <div th:if="${error}" class="error-alert" th:text="${error}"></div>
+
+            <div class="admin-head">
+                <div>
+                    <p class="eyebrow">ADMINISTRACIÓN</p>
+                    <h1>Gestión de usuarios</h1>
+                    <p class="subtitle">Administra las cuentas de acceso y sus roles.</p>
+                </div>
+                <a class="admin-btn" th:href="@{/usuarios/nuevo}"><span>＋</span> Registrar usuario</a>
+            </div>
+
+            <section class="filters-card">
+                <form class="filters" method="get" th:action="@{/usuarios}">
+                    <input type="search" name="buscar" placeholder="⌕  Buscar por nombre o correo..." th:value="${buscar}">
+                    <select name="rolFiltro" aria-label="Filtrar por rol">
+                        <option value="TODOS" th:selected="${rolFiltro == 'TODOS'}">Todos los roles</option>
+                        <option th:each="rol : ${todosRoles}" th:value="${rol.name()}" th:text="${rol == T(com.ironhousegym.entity.Rol).ADMINISTRADOR ? 'Administrador' : (rol == T(com.ironhousegym.entity.Rol).RECEPCION ? 'Recepción' : (rol == T(com.ironhousegym.entity.Rol).ENTRENADOR ? 'Entrenador' : 'Cliente'))}" th:selected="${rolFiltro == rol.name()}"></option>
+                    </select>
+                    <select name="estadoFiltro" aria-label="Filtrar por estado">
+                        <option value="TODOS" th:selected="${estadoFiltro == 'TODOS'}">Todos los estados</option>
+                        <option value="ACTIVO" th:selected="${estadoFiltro == 'ACTIVO'}">Activos</option>
+                        <option value="INACTIVO" th:selected="${estadoFiltro == 'INACTIVO'}">Inactivos</option>
+                    </select>
+                    <button class="filter-button" type="submit">Filtrar</button>
+                </form>
+
+                <div class="table-wrap">
+                    <table class="users-table">
+                        <thead><tr><th>CÓDIGO</th><th>NOMBRE</th><th>CORREO ELECTRÓNICO</th><th>ROL</th><th>ESTADO</th><th>ACCIONES</th></tr></thead>
+                        <tbody>
+                        <tr th:each="usuario : ${usuarios}">
+                            <td class="user-code" th:text="${usuario.codigo}">USR-001</td>
+                            <td><div class="user-name"><span class="user-avatar" th:text="${#strings.substring(usuario.nombre,0,1).toUpperCase()}">A</span><span th:text="${usuario.nombre}">Nombre Usuario</span></div></td>
+                            <td th:text="${usuario.correo}">correo@example.com</td>
+                            <td class="role-text" th:text="${usuario.rol == T(com.ironhousegym.entity.Rol).ADMINISTRADOR ? 'Administrador' : (usuario.rol == T(com.ironhousegym.entity.Rol).RECEPCION ? 'Recepción' : (usuario.rol == T(com.ironhousegym.entity.Rol).ENTRENADOR ? 'Entrenador' : 'Cliente'))}">Recepción</td>
+                            <td><span class="status-pill" th:classappend="${!usuario.activo} ? ' off' : ''" th:text="${usuario.activo ? 'Activo' : 'Inactivo'}">Activo</span></td>
+                            <td>
+                                <div class="actions">
+                                    <a th:href="@{/usuarios/{id}/editar(id=${usuario.id})}">Editar</a>
+                                    <form class="action-form" method="post" th:action="@{/usuarios/{id}/restablecer(id=${usuario.id})}" th:if="${usuario.activo}"><button class="action-link" type="submit">Restablecer</button></form>
+                                    <form class="action-form" method="post" th:action="@{/usuarios/{id}/estado(id=${usuario.id})}" th:if="${usuario.rol != T(com.ironhousegym.entity.Rol).ADMINISTRADOR and usuario.correo != usuarioActual}">
+                                        <input type="hidden" name="activo" th:value="${!usuario.activo}">
+                                        <button class="action-link" type="submit" th:text="${usuario.activo ? 'Desactivar' : 'Activar'}">Desactivar</button>
+                                    </form>
+                                    <span class="protected" th:if="${usuario.rol == T(com.ironhousegym.entity.Rol).ADMINISTRADOR or usuario.correo == usuarioActual}">Protegido</span>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr th:if="${#lists.isEmpty(usuarios)}"><td class="empty-row" colspan="6">No se encontraron usuarios con esos criterios.</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </section>
+        </section>
+    </main>
+</div>
+<script th:src="@{/js/validaciones.js}" defer></script></body>
+</html>

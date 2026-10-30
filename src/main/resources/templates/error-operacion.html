@@ -1,0 +1,3 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>No se pudo completar la operación | Iron House Gym</title><link rel="stylesheet" th:href="@{/css/inicio.css}"><link rel="stylesheet" th:href="@{/css/modulos.css}"></head>
+<body><main class="content"><section class="mod-panel mod-form" style="margin:8vh auto"><p class="eyebrow" th:text="|IRON HOUSE · ${codigo}|"></p><h1>Revisa esta operación</h1><p class="subtitle" role="alert" th:text="${mensaje}"></p><div class="mod-actions"><a class="mod-btn" th:href="@{/}">Volver a mi inicio</a><a class="mod-btn secondary" th:href="@{/login}">Ir al acceso</a></div></section></main></body></html>

@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<body>
+<aside class="sidebar" th:fragment="sidebar(actual)">
+ <div class="logo"><span class="logo-icon">IH</span><div><strong>IRON HOUSE</strong><small>GYM</small></div></div>
+ <p class="nav-title">NAVEGACIÓN</p>
+ <nav aria-label="Navegación principal">
+  <a th:href="@{/}" th:classappend="${actual == 'inicio' ? 'active' : ''}" aria-label="Inicio"><b aria-hidden="true">⌂</b><span>Inicio</span></a>
+  <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/usuarios}" th:classappend="${actual == 'usuarios' ? 'active' : ''}" aria-label="Usuarios"><b aria-hidden="true">♧</b><span>Usuarios</span></a>
+  <th:block sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCION')">
+   <a th:href="@{/clientes}" th:classappend="${actual == 'clientes' ? 'active' : ''}" aria-label="Clientes"><b aria-hidden="true">♙</b><span>Clientes</span></a>
+   <a th:href="@{/membresias}" th:classappend="${actual == 'membresias' ? 'active' : ''}" aria-label="Membresías"><b aria-hidden="true">▤</b><span>Membresías</span></a>
+  </th:block>
+  <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/tipos-membresia}" th:classappend="${actual == 'tipos' ? 'active' : ''}" aria-label="Tipos de membresía"><b aria-hidden="true">▧</b><span>Tipos de membresía</span></a>
+  <a sec:authorize="hasAnyRole('ADMINISTRADOR','RECEPCION')" th:href="@{/solicitudes-baja}" th:classappend="${actual == 'solicitudes' ? 'active' : ''}" aria-label="Solicitudes de baja"><b aria-hidden="true">⊗</b><span>Solicitudes de baja</span></a>
+  <a sec:authorize="hasRole('ADMINISTRADOR')" th:href="@{/movimientos}" th:classappend="${actual == 'movimientos' ? 'active' : ''}" aria-label="Registro de movimientos"><b aria-hidden="true">♢</b><span>Registro de movimientos</span></a>
+  <th:block sec:authorize="hasRole('ENTRENADOR')">
+   <a th:href="@{/mis-clientes}" th:classappend="${actual == 'mis-clientes' ? 'active' : ''}" aria-label="Mis clientes"><b aria-hidden="true">♙</b><span>Mis clientes</span></a>
+   <a th:href="@{/rutinas}" th:classappend="${actual == 'rutinas' ? 'active' : ''}" aria-label="Rutinas"><b aria-hidden="true">▤</b><span>Rutinas</span></a>
+   <a th:href="@{/seguimiento}" th:classappend="${actual == 'seguimiento' ? 'active' : ''}" aria-label="Seguimiento"><b aria-hidden="true">♢</b><span>Seguimiento</span></a>
+  </th:block>
+  <th:block sec:authorize="hasRole('CLIENTE')">
+   <a th:href="@{/mis-rutinas}" th:classappend="${actual == 'mis-rutinas' ? 'active' : ''}" aria-label="Mis rutinas"><b aria-hidden="true">▤</b><span>Mis rutinas</span></a>
+   <a th:href="@{/mi-historial}" th:classappend="${actual == 'historial' ? 'active' : ''}" aria-label="Mi historial"><b aria-hidden="true">♢</b><span>Mi historial</span></a>
+   <a th:href="@{/mi-membresia}" th:classappend="${actual == 'mi-membresia' ? 'active' : ''}" aria-label="Mi membresía"><b aria-hidden="true">▧</b><span>Mi membresía</span></a>
+  </th:block>
+  <a th:href="@{/perfil}" th:classappend="${actual == 'perfil' ? 'active' : ''}" aria-label="Mi perfil"><b aria-hidden="true">♙</b><span>Mi perfil</span></a>
+ </nav>
+ <form class="logout" th:action="@{/logout}" method="post"><button type="submit" aria-label="Cerrar sesión">⇥ <span>Cerrar sesión</span></button></form>
+</aside>
+<header class="topbar" th:fragment="cabecera(seccion)"><span th:text="|IRON HOUSE / ${seccion}|">IRON HOUSE</span><div class="user-info"><div class="avatar" aria-hidden="true" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">U</div><div><strong th:text="${#authentication.name}">Usuario</strong><small sec:authentication="principal.authorities">Rol</small></div></div></header>
+<div th:fragment="mensajes" class="mensajes" aria-live="polite"><p class="aviso exito" th:if="${mensajeExito != null}" th:text="${mensajeExito}"></p><p class="aviso error" role="alert" th:if="${error != null}" th:text="${error}"></p><p class="aviso error" role="alert" th:if="${mensajeError != null}" th:text="${mensajeError}"></p></div>
+<div th:fragment="recientes" class="tabla-scroll"><table class="mod-tabla"><thead><tr><th>Solicitud</th><th>Cliente</th><th>Fecha</th><th>Estado</th><th><span class="sr-only">Acciones</span></th></tr></thead><tbody><tr th:each="s : ${solicitudesRecientes}"><td th:text="${s.codigo}"></td><td th:text="${s.membresia.cliente.nombre}"></td><td th:text="${#temporals.format(s.fechaSolicitud,'dd/MM/yyyy')}"></td><td><span class="mod-estado" th:text="${s.estado}"></span></td><td><a class="text-link" th:href="@{/solicitudes-baja/{id}(id=${s.id})}" th:aria-label="|Ver solicitud ${s.codigo}|">Ver detalle →</a></td></tr><tr th:if="${#lists.isEmpty(solicitudesRecientes)}"><td class="mod-vacio" colspan="5">No hay solicitudes para mostrar.</td></tr></tbody></table></div>
+</body></html>

@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Solicitudes de baja | Iron House Gym</title>
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <style>
+        .page-heading{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:20px}.page-heading h1{margin:4px 0}.heading-copy{min-width:0}.lista-wrap{background:#fff;padding:22px;border:1px solid #e5e5e5;border-radius:12px}.toolbar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.search-wrap{position:relative;flex:0 1 300px;min-width:220px}.search-wrap span{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:#777}.search-wrap input{width:100%;height:40px;padding:0 12px 0 36px;border:1px solid #d8d8d8;border-radius:8px;font:inherit;font-size:12px}.tabs{display:flex;gap:4px;background:#f3f3f3;border-radius:9px;padding:4px;flex-wrap:wrap}.tab{padding:8px 13px;border:0;border-radius:6px;background:transparent;color:#666;font:inherit;font-size:12px;font-weight:600;cursor:pointer}.tab.active{background:#fff;color:#191919;box-shadow:0 1px 3px #00000012}.btn{display:inline-flex;align-items:center;justify-content:center;padding:11px 16px;background:#e60020;color:#fff;border-radius:7px;text-decoration:none;font-weight:600;font-size:12px;border:0;cursor:pointer;white-space:nowrap}.btn:hover{background:#c9001b}.btn-outline{background:#fff;color:#222;border:1px solid #ddd}.btn-outline:hover{background:#f7f7f7}.page-heading .btn{margin-left:auto}.summary{font-size:12px;color:#777;margin:0 0 12px}.tabla-wrap{width:100%;overflow-x:auto}.tabla{width:100%;min-width:850px;border-collapse:collapse;font-size:12px}.tabla th{padding:13px 12px;text-align:left;background:#f4f4f4;color:#5e5e5e;font-size:10px;letter-spacing:.4px;white-space:nowrap}.tabla td{padding:14px 12px;border-bottom:1px solid #ededed;vertical-align:middle}.tabla tbody tr:hover{background:#fffafa}.codigo{color:#777;white-space:nowrap}.cliente{font-weight:700;min-width:130px}.subline{display:block;margin-top:3px;color:#777;font-size:11px;font-weight:400}.motivo{white-space:normal;min-width:125px;max-width:210px}.estado{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:20px;font-size:11px;font-weight:600;white-space:nowrap}.estado:before{content:"";height:6px;width:6px;border-radius:50%;background:currentColor}.pendiente{background:#fff1d4;color:#946000}.aprobada{background:#e0f5e8;color:#16804a}.rechazada{background:#ffe4e6;color:#c50020}.acciones a{font-weight:700;color:#222;text-decoration:none;white-space:nowrap}.acciones a:hover{color:#e60020}.empty td{text-align:center;color:#777;padding:28px}.notice{padding:12px 15px;border-radius:9px;margin-bottom:15px;font-size:12px}.notice-success{background:#e4f7eb;color:#176b3b}.notice-error{background:#fff0f0;color:#a40018}.approval-note{margin-top:20px;padding:15px 18px;background:#ededed;border-radius:10px;display:flex;gap:12px;align-items:flex-start;font-size:12px}.approval-note strong{display:block;margin-bottom:3px}.muted{color:#777}@media(max-width:750px){.page-heading{align-items:flex-start;flex-direction:column}.page-heading .btn{margin-left:0}.lista-wrap{padding:14px}.search-wrap{flex-basis:100%;width:100%}}
+    </style>
+</head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/modulos :: sidebar('solicitudes')}"></aside>
+    <main class="main">
+        <header class="topbar"><span>IRON HOUSE / SOLICITUDES DE BAJA</span>
+            <div class="user-info"><div class="avatar" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">U</div><div><strong th:text="${#authentication.name}">Usuario</strong><small sec:authentication="principal.authorities">Rol</small></div></div>
+        </header>
+        <section class="content">
+            <div class="page-heading"><div class="heading-copy"><p class="eyebrow" th:text="${esAdministrador ? 'ADMINISTRACIÓN' : 'RECEPCIÓN'}">RECEPCIÓN</p><h1>Solicitudes de baja</h1><p class="subtitle">Registra solicitudes y consulta su estado. La aprobación corresponde al Administrador.</p></div>
+                <a sec:authorize="hasRole('RECEPCION')" class="btn" th:href="@{/solicitudes-baja/nueva}">＋ Registrar solicitud</a>
+            </div>
+            <div th:if="${mensajeExito}" class="notice notice-success" th:text="${mensajeExito}"></div>
+            <div th:if="${mensajeError}" class="notice notice-error" th:text="${mensajeError}"></div>
+            <div class="lista-wrap">
+                <div class="toolbar">
+                    <div class="search-wrap"><span>⌕</span><input id="buscarSolicitud" type="search" placeholder="Buscar cliente o código..." aria-label="Buscar solicitud"></div>
+                    <div class="tabs" role="group" aria-label="Filtrar solicitudes por estado">
+                        <button class="tab active" type="button" data-filtro="">Todas</button>
+                        <button class="tab" type="button" data-filtro="PENDIENTE">Pendientes</button>
+                        <button class="tab" type="button" data-filtro="APROBADA">Aprobadas</button>
+                        <button class="tab" type="button" data-filtro="RECHAZADA">Rechazadas</button>
+                    </div>
+                </div>
+                <p class="summary" id="contadorSolicitudes" aria-live="polite">Solicitudes registradas</p>
+                <div class="tabla-wrap"><table class="tabla">
+                    <thead><tr><th>CÓDIGO</th><th>CLIENTE / MEMBRESÍA</th><th>FECHA</th><th>MOTIVO</th><th>ESTADO</th><th>REGISTRADA POR</th><th>DECIDIDA POR</th><th>ACCIONES</th></tr></thead>
+                    <tbody id="tablaSolicitudes">
+                    <tr th:each="s : ${solicitudes}" data-solicitud th:attr="data-estado=${s.estado},data-busqueda=${s.codigo + ' ' + s.membresia.cliente.nombre + ' ' + s.membresia.codigo}">
+                        <td class="codigo" th:text="${s.codigo}">SOL-0001</td>
+                        <td><span class="cliente" th:text="${s.membresia.cliente.nombre}">Cliente</span><span class="subline" th:text="${s.membresia.tipoCatalogo.nombre + ' · ' + s.membresia.codigo}">Plan · MEM-0001</span></td>
+                        <td class="fecha" th:text="${s.fechaRegistro}">2026-10-29</td>
+                        <td class="motivo" th:text="${s.motivo}">Motivo de la solicitud</td>
+                        <td><span class="estado" th:classappend="${s.estado.name() == 'PENDIENTE' ? ' pendiente' : (s.estado.name() == 'APROBADA' ? ' aprobada' : ' rechazada')}" th:text="${s.estado.name() == 'PENDIENTE' ? 'Pendiente' : (s.estado.name() == 'APROBADA' ? 'Aprobada' : 'Rechazada')}">Pendiente</span></td>
+                        <td th:text="${s.registradaPor.nombre}">Recepción</td>
+                        <td th:text="${s.decididaPor != null ? s.decididaPor.nombre : '—'}">—</td>
+                        <td class="acciones"><a th:href="@{/solicitudes-baja/{id}(id=${s.id})}" th:text="${esAdministrador and s.estado.name() == 'PENDIENTE' ? 'Revisar ›' : 'Ver detalle ›'}">Ver detalle ›</a></td>
+                    </tr>
+                    <tr id="sinSolicitudes" class="empty" th:if="${#lists.isEmpty(solicitudes)}"><td colspan="8">Todavía no hay solicitudes de baja registradas.</td></tr>
+                    <tr id="sinCoincidencias" class="empty" style="display:none"><td colspan="8">No se encontraron solicitudes con esos criterios.</td></tr>
+                    </tbody>
+                </table></div>
+            </div>
+            <div class="approval-note"><span aria-hidden="true">🔒</span><div><strong>Flujo de aprobación</strong><span class="muted" th:text="${esAdministrador ? 'Revisa las solicitudes pendientes. Solo al aprobar una solicitud se dará de baja la membresía asociada.' : 'Solo el Administrador puede aprobar o rechazar solicitudes de baja.'}">Solo el Administrador puede aprobar o rechazar solicitudes de baja.</span></div></div>
+        </section>
+    </main>
+</div>
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+    const rows = Array.from(document.querySelectorAll('tr[data-solicitud]'));
+    const search = document.getElementById('buscarSolicitud');
+    const tabs = Array.from(document.querySelectorAll('[data-filtro]'));
+    const count = document.getElementById('contadorSolicitudes');
+    const noMatch = document.getElementById('sinCoincidencias');
+    let selectedState = '';
+    function norm(v){ return (v || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim(); }
+    function formatDate(cell){
+        if(!cell) return;
+        const m = cell.textContent.trim().match(/^(\d{4})-(\d{2})-(\d{2})$/);
+        if(!m) return;
+        cell.textContent = new Intl.DateTimeFormat('es-PE',{day:'2-digit',month:'short',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(+m[1],+m[2]-1,+m[3])));
+    }
+    rows.forEach(r => formatDate(r.querySelector('.fecha')));
+    function filter(){
+        const q = norm(search.value); let visible = 0;
+        rows.forEach(r => {
+            const okQ = !q || norm(r.dataset.busqueda + ' ' + r.textContent).includes(q);
+            const okState = !selectedState || norm(r.dataset.estado) === norm(selectedState);
+            const show = okQ && okState; r.style.display = show ? '' : 'none'; if(show) visible++;
+        });
+        if(noMatch) noMatch.style.display = rows.length && visible === 0 ? '' : 'none';
+        count.textContent = visible + (visible === 1 ? ' solicitud encontrada' : ' solicitudes encontradas');
+    }
+    search.addEventListener('input', filter);
+    tabs.forEach(t => t.addEventListener('click', function(){
+        selectedState = t.dataset.filtro;
+        tabs.forEach(x => x.classList.toggle('active', x === t));
+        filter();
+    }));
+    filter();
+});
+</script>
+</body>
+</html>

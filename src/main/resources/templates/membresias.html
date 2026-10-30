@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Membresías | Iron House Gym</title>
+
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        .page-heading {
+            margin-bottom: 22px;
+        }
+
+        .page-heading h1 {
+            margin: 5px 0;
+        }
+
+        .lista-wrap {
+            background: #fff;
+            padding: 22px;
+            border: 1px solid #e5e5e5;
+            border-radius: 12px;
+        }
+
+        .lista-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 22px;
+        }
+
+        .lista-head h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 700;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            padding: 11px 16px;
+            background: #e60020;
+            color: #fff;
+            border: none;
+            border-radius: 7px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 12px;
+            white-space: nowrap;
+            cursor: pointer;
+            transition: background .2s;
+        }
+
+        .btn:hover {
+            background: #c9001b;
+        }
+
+        .filtros {
+            display: grid;
+            grid-template-columns: minmax(200px, 1.5fr)
+                                   minmax(155px, .9fr)
+                                   minmax(155px, .9fr);
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .campo-busqueda {
+            position: relative;
+        }
+
+        .campo-busqueda .icono-busqueda {
+            position: absolute;
+            left: 14px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #777;
+            font-size: 18px;
+            pointer-events: none;
+        }
+
+        .filtros input,
+        .filtros select {
+            width: 100%;
+            height: 42px;
+            padding: 0 13px;
+            border: 1px solid #d9d9d9;
+            border-radius: 8px;
+            background: #fff;
+            color: #222;
+            font-family: inherit;
+            font-size: 12px;
+            outline: none;
+        }
+
+        .filtros input {
+            padding-left: 39px;
+        }
+
+        .filtros input:focus,
+        .filtros select:focus {
+            border-color: #e60020;
+            box-shadow: 0 0 0 2px rgba(230, 0, 32, .08);
+        }
+
+        .resumen-listado {
+            color: #777;
+            font-size: 12px;
+            margin: 0 0 12px;
+        }
+
+        .tabla-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+
+        .tabla {
+            width: 100%;
+            min-width: 700px;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .tabla th {
+            padding: 13px 14px;
+            background: #f5f5f5;
+            color: #555;
+            text-align: left;
+            font-size: 11px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .35px;
+            white-space: nowrap;
+        }
+
+        .tabla td {
+            padding: 15px 14px;
+            text-align: left;
+            border-bottom: 1px solid #ededed;
+            color: #333;
+            white-space: nowrap;
+        }
+
+        .tabla tbody tr:hover {
+            background: #fffafa;
+        }
+
+        .codigo-membresia {
+            color: #777 !important;
+            font-weight: 500;
+        }
+
+        .cliente-nombre {
+            color: #171717 !important;
+            font-weight: 600;
+        }
+
+        .estado {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        .estado::before {
+            content: "";
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .estado-vigente {
+            background: #e1f5e9;
+            color: #15803d;
+        }
+
+        .estado-vencida {
+            background: #fff0d4;
+            color: #996000;
+        }
+
+        .estado-baja {
+            background: #ffe4e6;
+            color: #d00020;
+        }
+
+        .estado-otro {
+            background: #f0f0f0;
+            color: #555;
+        }
+
+        .fila-vacia td {
+            padding: 28px 14px;
+            text-align: center;
+            color: #777;
+        }
+
+        .success-box {
+            margin-bottom: 16px;
+        }
+
+        @media (max-width: 900px) {
+            .filtros {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .campo-busqueda {
+                grid-column: 1 / -1;
+            }
+        }
+
+        @media (max-width: 550px) {
+            .lista-wrap {
+                padding: 14px;
+            }
+
+            .lista-head {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .filtros {
+                grid-template-columns: 1fr;
+            }
+
+            .campo-busqueda {
+                grid-column: auto;
+            }
+        }
+    </style>
+<link rel="stylesheet" th:href="@{/css/modulos.css}">
+</head>
+
+<body>
+<div class="layout">
+
+    <aside th:replace="~{fragments/modulos :: sidebar('membresias')}"></aside>
+
+    <main class="main">
+
+        <header class="topbar">
+            <span>IRON HOUSE / MEMBRESÍAS</span>
+
+            <div class="user-info">
+                <div class="avatar"
+                     th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">
+                    U
+                </div>
+                <div>
+                    <strong th:text="${#authentication.name}">Usuario</strong>
+                    <small sec:authentication="principal.authorities">Rol</small>
+                </div>
+            </div>
+        </header>
+
+        <section class="content">
+
+            <div class="page-heading">
+                <p class="eyebrow">GESTIÓN</p>
+                <h1>Membresías</h1>
+                <p class="subtitle">
+                    Consulta los planes asignados, su vigencia y su entrenador.
+                </p>
+            </div>
+
+            <div th:if="${mensajeExito}"
+                 class="success-box"
+                 th:text="${mensajeExito}">
+            </div>
+
+            <div class="lista-wrap">
+
+                <div class="lista-head">
+                    <h2>Listado de membresías</h2>
+
+                    <a class="btn" th:href="@{/membresias/nueva}">
+                        Registrar membresía +
+                    </a>
+                </div>
+
+                <div class="filtros">
+
+                    <div class="campo-busqueda">
+                        <span class="icono-busqueda">⌕</span>
+                        <input
+                            type="search"
+                            id="buscarMembresia"
+                            placeholder="Buscar por cliente o código..."
+                            aria-label="Buscar membresías por cliente o código">
+                    </div>
+
+                    <select id="filtroTipo" aria-label="Filtrar por tipo de membresía">
+                        <option value="">Todos los tipos</option>
+                    </select>
+
+                    <select id="filtroEstado" aria-label="Filtrar por estado">
+                        <option value="">Todos los estados</option>
+                    </select>
+
+                </div>
+
+                <p class="resumen-listado" id="contadorMembresias"
+                   aria-live="polite">
+                    Cargando membresías...
+                </p>
+
+                <div class="tabla-wrap">
+                    <table class="tabla">
+                        <thead>
+                        <tr>
+                            <th>Código</th>
+                            <th>Cliente</th>
+                            <th>Tipo</th>
+                            <th>Fecha de inicio</th>
+                            <th>Vencimiento</th>
+                            <th>Estado</th>
+<th>Acciones</th>
+                        </tr>
+                        </thead>
+
+                        <tbody id="cuerpoMembresias">
+
+                        <tr th:each="m : ${membresias}" data-membresia>
+                            <td class="codigo-membresia"
+                                th:text="${m.codigo}">
+                                MEM-001
+                            </td>
+
+                            <td class="cliente-nombre"
+                                th:text="${m.cliente.nombre}">
+                                Cliente
+                            </td>
+
+                            <td class="columna-tipo"
+                                th:text="${m.tipoCatalogo.nombre}">
+                                Plan Mensual
+                            </td>
+
+                            <td class="columna-fecha"
+                                th:text="${m.fechaInicio}">
+                                2026-10-01
+                            </td>
+
+                            <td class="columna-fecha"
+                                th:text="${m.fechaVencimiento}">
+                                2026-11-01
+                            </td>
+
+                            <td>
+                                <span class="estado columna-estado"
+                                      th:text="${m.estado}">
+                                    VIGENTE
+                                </span>
+                            </td>
+<td><a class="text-link" th:href="@{/membresias/{id}(id=${m.id})}" th:aria-label="|Ver membresía ${m.codigo}|">Ver detalle →</a></td>
+                        </tr>
+
+                        <tr id="filaSinResultados"
+                            class="fila-vacia"
+                            style="display: none;">
+                            <td colspan="7">
+                                No se encontraron membresías con esos filtros.
+                            </td>
+                        </tr>
+
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </section>
+    </main>
+</div>
+
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const buscador = document.getElementById("buscarMembresia");
+        const filtroTipo = document.getElementById("filtroTipo");
+        const filtroEstado = document.getElementById("filtroEstado");
+        const contador = document.getElementById("contadorMembresias");
+        const filaSinResultados = document.getElementById("filaSinResultados");
+
+        const filas = Array.from(
+            document.querySelectorAll("#cuerpoMembresias tr[data-membresia]")
+        );
+
+        function normalizar(texto) {
+            return (texto || "")
+                .toString()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .trim()
+                .toLowerCase();
+        }
+
+        function obtenerTexto(fila, selector) {
+            const elemento = fila.querySelector(selector);
+            return elemento ? elemento.textContent.trim() : "";
+        }
+
+        function textoEstado(estado) {
+            const valor = normalizar(estado);
+
+            if (valor === "vigente") return "Vigente";
+            if (valor === "vencida" || valor === "vencido") return "Vencida";
+
+            if (
+                valor.includes("baja") ||
+                valor.includes("dada_de_baja") ||
+                valor.includes("dada de baja")
+            ) {
+                return "Dada de baja";
+            }
+
+            return estado;
+        }
+
+        function aplicarClaseEstado(elemento, estado) {
+            const valor = normalizar(estado);
+
+            elemento.classList.remove(
+                "estado-vigente",
+                "estado-vencida",
+                "estado-baja",
+                "estado-otro"
+            );
+
+            if (valor === "vigente") {
+                elemento.classList.add("estado-vigente");
+            } else if (valor === "vencida" || valor === "vencido") {
+                elemento.classList.add("estado-vencida");
+            } else if (
+                valor.includes("baja") ||
+                valor.includes("dada_de_baja") ||
+                valor.includes("dada de baja")
+            ) {
+                elemento.classList.add("estado-baja");
+            } else {
+                elemento.classList.add("estado-otro");
+            }
+
+            elemento.textContent = textoEstado(estado);
+        }
+
+        function llenarFiltro(select, valores, etiquetaInicial) {
+            valores.forEach(function (valor) {
+                const opcion = document.createElement("option");
+                opcion.value = valor;
+                opcion.textContent = valor;
+                select.appendChild(opcion);
+            });
+
+            select.options[0].textContent = etiquetaInicial;
+        }
+
+        const tipos = [...new Set(
+            filas.map(fila => obtenerTexto(fila, ".columna-tipo")).filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, "es"));
+
+        const estados = [...new Set(
+            filas.map(fila => obtenerTexto(fila, ".columna-estado")).filter(Boolean)
+        )].sort((a, b) => a.localeCompare(b, "es"));
+
+        llenarFiltro(filtroTipo, tipos, "Todos los tipos");
+
+        estados.forEach(function (estado) {
+            const opcion = document.createElement("option");
+            opcion.value = estado;
+            opcion.textContent = textoEstado(estado);
+            filtroEstado.appendChild(opcion);
+        });
+
+        filas.forEach(function (fila) {
+            const celdasFecha = fila.querySelectorAll(".columna-fecha");
+
+            celdasFecha.forEach(function (celda) {
+                const fecha = celda.textContent.trim();
+                const coincidencia = fecha.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+
+                if (coincidencia) {
+                    const anio = Number(coincidencia[1]);
+                    const mes = Number(coincidencia[2]) - 1;
+                    const dia = Number(coincidencia[3]);
+
+                    celda.textContent = new Intl.DateTimeFormat("es-PE", {
+                        day: "2-digit",
+                        month: "short",
+                        year: "numeric",
+                        timeZone: "UTC"
+                    }).format(new Date(Date.UTC(anio, mes, dia)));
+                }
+            });
+
+            const elementoEstado = fila.querySelector(".columna-estado");
+
+            if (elementoEstado) {
+                aplicarClaseEstado(
+                    elementoEstado,
+                    elementoEstado.textContent.trim()
+                );
+            }
+        });
+
+        function filtrarMembresias() {
+            const texto = normalizar(buscador.value);
+            const tipoSeleccionado = normalizar(filtroTipo.value);
+            const estadoSeleccionado = normalizar(filtroEstado.value);
+
+            let visibles = 0;
+
+            filas.forEach(function (fila) {
+                const codigo = normalizar(
+                    obtenerTexto(fila, ".codigo-membresia")
+                );
+
+                const cliente = normalizar(
+                    obtenerTexto(fila, ".cliente-nombre")
+                );
+
+                const tipo = normalizar(
+                    obtenerTexto(fila, ".columna-tipo")
+                );
+
+                const estadoElemento = fila.querySelector(".columna-estado");
+                const estado = normalizar(
+                    estadoElemento ? estadoElemento.textContent : ""
+                );
+
+                const coincideTexto =
+                    !texto ||
+                    codigo.includes(texto) ||
+                    cliente.includes(texto);
+
+                const coincideTipo =
+                    !tipoSeleccionado || tipo === tipoSeleccionado;
+
+                const coincideEstado =
+                    !estadoSeleccionado || estado === estadoSeleccionado;
+
+                const mostrar =
+                    coincideTexto && coincideTipo && coincideEstado;
+
+                fila.style.display = mostrar ? "" : "none";
+
+                if (mostrar) {
+                    visibles++;
+                }
+            });
+
+            if (visibles === 0) {
+                filaSinResultados.style.display = "";
+                filaSinResultados.querySelector("td").textContent =
+                    filas.length === 0
+                        ? "Aún no hay membresías registradas."
+                        : "No se encontraron membresías con esos filtros.";
+            } else {
+                filaSinResultados.style.display = "none";
+            }
+
+            contador.textContent =
+                visibles + (visibles === 1
+                    ? " membresía encontrada"
+                    : " membresías encontradas");
+        }
+
+        buscador.addEventListener("input", filtrarMembresias);
+        filtroTipo.addEventListener("change", filtrarMembresias);
+        filtroEstado.addEventListener("change", filtrarMembresias);
+
+        filtrarMembresias();
+    });
+</script>
+
+</body>
+</html>

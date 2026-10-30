@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Registrar membresía | Iron House Gym</title>
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <style>
+        .form-wrap{max-width:900px;margin:0 auto}.form-card{background:#fff;border:1px solid #e6e6e6;border-radius:12px;padding:26px;margin-top:22px}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}.campo{display:flex;flex-direction:column;gap:7px}.campo.full{grid-column:1/-1}.campo label{font-size:13px;font-weight:600}.campo input,.campo select{width:100%;padding:12px;border:1px solid #d7d7d7;border-radius:7px;background:#fff;font-size:13px}.acciones{display:flex;justify-content:space-between;gap:10px;margin-top:24px;padding-top:18px;border-top:1px solid #eee}.btn{display:inline-block;padding:12px 17px;border:0;border-radius:7px;background:#e60020;color:#fff;text-decoration:none;font-weight:600;font-size:13px;cursor:pointer}.btn-sec{background:#f2f2f2;color:#222}.error-box{padding:12px;margin:14px 0;background:#fff0f1;border:1px solid #ffd2d7;border-radius:8px;color:#a00018;font-size:13px}.field-error{color:#b00020;font-size:11px}.info{color:#777;font-size:12px;margin-top:5px}@media(max-width:700px){.form-grid{grid-template-columns:1fr}.campo.full{grid-column:auto}.form-card{padding:18px}}
+    </style>
+<link rel="stylesheet" th:href="@{/css/validaciones.css}"></head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/modulos :: sidebar('membresias')}"></aside>
+    <main class="main">
+        <header class="topbar"><span>IRON HOUSE / MEMBRESÍAS / REGISTRAR</span><div class="user-info"><div class="avatar" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">U</div><div><strong th:text="${#authentication.name}">Usuario</strong><small sec:authentication="principal.authorities">Rol</small></div></div></header>
+        <section class="content"><div class="form-wrap">
+            <p class="eyebrow">NUEVA MEMBRESÍA</p>
+            <h1>Registrar membresía</h1>
+            <p class="subtitle">Selecciona el cliente, el plan, el entrenador y la fecha de inicio.</p>
+            <div th:if="${error}" class="error-box" th:text="${error}"></div>
+            <form class="form-card" th:action="@{/membresias/nueva}" th:object="${registroMembresia}" method="post">
+                <div class="form-grid">
+                    <div class="campo full">
+                        <label for="clienteId">Cliente *</label>
+                        <select id="clienteId" th:field="*{clienteId}" required>
+                            <option value="">Selecciona un cliente</option>
+                            <option th:each="cliente : ${clientes}" th:value="${cliente.id}" th:text="|${cliente.nombre} — ${cliente.correo}|">Cliente</option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('clienteId')}" th:errors="*{clienteId}"></span>
+                        <p class="info" th:if="${#lists.isEmpty(clientes)}">No hay clientes activos. Registra un cliente antes de crear una membresía.</p>
+                    </div>
+                    <div class="campo">
+                        <label for="tipoCatalogoId">Plan *</label>
+                        <select id="tipoCatalogoId" th:field="*{tipoCatalogoId}" required>
+                            <option value="">Selecciona un plan</option>
+                            <option th:each="tipoPlan : ${tiposCatalogo}" th:value="${tipoPlan.id}" th:text="|${tipoPlan.nombre} · ${tipoPlan.duracionDias} días · S/ ${#numbers.formatDecimal(tipoPlan.precio,1,2)}|">Plan Mensual</option>
+                        </select>
+                        <p class="mod-note" th:if="${#lists.isEmpty(tiposCatalogo)}">No hay planes activos. Solicita al administrador que active o registre un tipo de membresía.</p>
+                        <span class="field-error" th:if="${#fields.hasErrors('tipoCatalogoId')}" th:errors="*{tipoCatalogoId}"></span>
+                    </div>
+                    <div class="campo">
+                        <label for="fechaInicio">Fecha de inicio *</label>
+                        <input id="fechaInicio" type="date" th:field="*{fechaInicio}" required>
+                        <span class="field-error" th:if="${#fields.hasErrors('fechaInicio')}" th:errors="*{fechaInicio}"></span>
+                    </div>
+                    <div class="campo full">
+                        <label for="entrenadorId">Entrenador asignado *</label>
+                        <select id="entrenadorId" th:field="*{entrenadorId}" required>
+                            <option value="">Selecciona un entrenador</option>
+                            <option th:each="entrenador : ${entrenadores}" th:value="${entrenador.id}" th:text="${entrenador.nombre}">Entrenador</option>
+                        </select>
+                        <span class="field-error" th:if="${#fields.hasErrors('entrenadorId')}" th:errors="*{entrenadorId}"></span>
+                        <p class="info" th:if="${#lists.isEmpty(entrenadores)}">No hay entrenadores activos registrados. Registra o activa uno antes de continuar.</p>
+                    </div>
+                </div>
+                <div class="acciones"><a class="btn btn-sec" th:href="@{/membresias}">Cancelar</a><button class="btn" type="submit">Registrar membresía</button></div>
+            </form>
+        </div></section>
+    </main>
+</div>
+<script th:src="@{/js/validaciones.js}" defer></script></body>
+</html>

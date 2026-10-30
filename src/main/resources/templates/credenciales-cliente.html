@@ -1,0 +1,142 @@
+
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Credenciales del cliente | Iron House Gym</title>
+
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            background: #111;
+            color: #fff;
+            font-family: Arial, sans-serif;
+        }
+
+        .tarjeta {
+            width: 100%;
+            max-width: 480px;
+            padding: 30px;
+            background: #1c1c1c;
+            border: 1px solid #383838;
+            border-radius: 12px;
+        }
+
+        h1 {
+            color: #e32636;
+        }
+
+        p {
+            color: #ccc;
+            line-height: 1.5;
+        }
+
+        label {
+            display: block;
+            margin: 18px 0 7px;
+            font-weight: bold;
+        }
+
+        input {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #555;
+            border-radius: 6px;
+            background: #292929;
+            color: white;
+        }
+
+        button, .volver {
+            display: block;
+            width: 100%;
+            margin-top: 18px;
+            padding: 12px;
+            border: none;
+            border-radius: 6px;
+            background: #e32636;
+            color: white;
+            font-weight: bold;
+            text-align: center;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .advertencia {
+            color: #ffb4b4;
+            font-size: 14px;
+        }
+    </style>
+</head>
+
+<body>
+<main class="tarjeta">
+    <h1>Cliente registrado</h1>
+
+    <p>
+        Guarda estas credenciales y entrégalas al cliente
+        mediante un canal seguro.
+    </p>
+
+    <label for="correo">Correo electrónico</label>
+    <input id="correo" type="text"
+           th:value="${correoTemporal}" readonly>
+
+    <label for="contrasena">Contraseña temporal</label>
+    <input id="contrasena" type="password"
+           th:value="${contrasenaTemporal}" readonly>
+
+    <button type="button" id="mostrar">
+        Mostrar contraseña
+    </button>
+
+    <button type="button" id="copiar">
+        Copiar credenciales
+    </button>
+
+    <p class="advertencia">
+        Por seguridad, el cliente deberá cambiar esta contraseña
+        en su primer inicio de sesión.
+    </p>
+
+    <a class="volver" th:href="@{/}">
+        Volver al inicio
+    </a>
+</main>
+
+<script>
+    const contrasena = document.getElementById("contrasena");
+
+    document.getElementById("mostrar").addEventListener("click", function () {
+        const visible = contrasena.type === "text";
+        contrasena.type = visible ? "password" : "text";
+        this.textContent = visible
+            ? "Mostrar contraseña"
+            : "Ocultar contraseña";
+    });
+
+    document.getElementById("copiar").addEventListener("click", async function () {
+        const correo = document.getElementById("correo").value;
+        const password = contrasena.value;
+
+        try {
+            await navigator.clipboard.writeText(
+                "Correo: " + correo + "\nContraseña temporal: " + password
+            );
+            this.textContent = "Credenciales copiadas";
+        } catch (error) {
+            alert("No se pudieron copiar. Puedes copiarlas manualmente.");
+        }
+    });
+</script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="es"
+      xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Inicio | Iron House Gym</title>
+    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+<link rel="stylesheet" th:href="@{/css/modulos.css}">
+</head>
+<body>
+<div class="layout">
+    <aside th:replace="~{fragments/modulos :: sidebar('inicio')}"></aside>
+
+    <main class="main">
+        <header class="topbar">
+            <span>IRON HOUSE / INICIO</span>
+            <div class="user-info">
+                <div class="avatar" th:text="${#strings.substring(#authentication.name, 0, 1).toUpperCase()}">U</div>
+                <div>
+                    <strong th:text="${nombreUsuarioInicio}">Usuario</strong>
+                    <small sec:authentication="principal.authorities">Rol</small>
+                </div>
+            </div>
+        </header>
+
+        <!-- Panel específico de recepción -->
+        <section class="content reception-content" sec:authorize="hasRole('RECEPCION')">
+            <p class="eyebrow">RECEPCIÓN</p>
+            <h1>Panel de operaciones</h1>
+            <p class="subtitle">Registra clientes, membresías y solicitudes desde un solo lugar.</p>
+
+            <section class="welcome-banner">
+                <div class="welcome-copy">
+                    <p class="banner-label">ÁREA DE RECEPCIÓN</p>
+                    <h2>Todo listo para comenzar</h2>
+                    <p>Completa las operaciones pendientes y mantén los registros actualizados.</p>
+                </div>
+                <div class="banner-actions">
+                    <a class="button button-light" th:href="@{/clientes/nuevo}">Registrar cliente</a>
+                    <a class="button button-red" th:href="@{/membresias/nueva}">Registrar membresía</a>
+                </div>
+            </section>
+
+            <div class="reception-stats">
+                <article class="reception-stat">
+                    <span class="reception-icon">♙</span>
+                    <p>Clientes registrados</p>
+<h2 th:text="${clientesRegistrados}">0</h2>
+<small>Total de cuentas de cliente</small>
+                </article>
+                <article class="reception-stat">
+                    <span class="reception-icon">▤</span>
+                    <p>Membresías vigentes</p>
+<h2 th:text="${membresiasVigentes}">0</h2>
+<small>Membresías con fecha vigente</small>
+                </article>
+                <article class="reception-stat">
+                    <span class="reception-icon">⊗</span>
+                    <p>Solicitudes pendientes</p>
+<h2 th:text="${solicitudesPendientes}">0</h2>
+                    <small>Esperan revisión del Administrador</small>
+                </article>
+            </div>
+
+            <section class="recent-panel">
+                <div class="recent-heading">
+                    <div>
+                        <h2>Solicitudes recientes</h2>
+                        <p>Seguimiento de las solicitudes registradas por Recepción.</p>
+                    </div>
+                    <a th:href="@{/solicitudes-baja}">Ver todas ›</a>
+                </div>
+                <div th:replace="~{fragments/modulos :: recientes}"></div>
+            </section>
+        </section>
+
+        <!-- Panel específico del administrador -->
+        <section class="content admin-content" sec:authorize="hasRole('ADMINISTRADOR')">
+            <p class="eyebrow">VISTA GENERAL</p>
+            <h1>Buenos días, <span th:text="${nombreUsuarioInicio}">Administrador</span></h1>
+            <p class="subtitle">Aquí tienes el estado operativo de Iron House Gym.</p>
+
+            <div class="stats">
+                <article class="stat-card">
+                    <span class="stat-icon">♧</span>
+                    <p>Usuarios activos</p>
+                    <h2 th:text="${usuariosActivos}">0</h2>
+                    <small>Cuentas activas en el sistema</small>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">♙</span>
+                    <p>Clientes registrados</p>
+                    <h2 th:text="${clientesRegistrados}">0</h2>
+                    <small>Total de cuentas de cliente</small>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">▤</span>
+                    <p>Membresías vigentes</p>
+                    <h2 th:text="${membresiasVigentes}">0</h2>
+                    <small>Con fecha de vencimiento vigente</small>
+                </article>
+                <article class="stat-card">
+                    <span class="stat-icon">▤</span>
+                    <p>Membresías vencidas</p>
+                    <h2 th:text="${membresiasVencidas}">0</h2>
+                    <small>Por revisar o renovar</small>
+                </article>
+                <article class="stat-card dark-card">
+                    <span class="stat-icon red-icon">⊗</span>
+                    <p>Bajas pendientes</p>
+                    <h2 th:text="${solicitudesPendientes}">—</h2>
+                    <small>Esperan una decisión del administrador</small>
+                </article>
+            </div>
+
+            <div class="bottom-grid">
+                <section class="panel">
+                    <h2>Solicitudes recientes</h2>
+<p class="subtitle">Consulta las últimas solicitudes y su estado.</p>
+<div th:replace="~{fragments/modulos :: recientes}"></div>
+<a class="text-link" th:href="@{/solicitudes-baja}">Ver todas las solicitudes →</a>
+                </section>
+                <section class="panel quick-panel">
+                    <h2>Accesos rápidos</h2>
+                    <p class="subtitle">Operaciones frecuentes</p>
+                    <a th:href="@{/usuarios}">♧ &nbsp; Gestionar usuarios →</a>
+                    <a th:href="@{/clientes}">♙ &nbsp; Consultar clientes →</a>
+                    <a th:href="@{/membresias}">▤ &nbsp; Gestionar membresías →</a>
+                    <a th:href="@{/movimientos}">♢ &nbsp; Registro de movimientos →</a>
+                </section>
+            </div>
+        </section>
+
+        <!-- Panel para entrenador y cliente -->
+        <section class="content" sec:authorize="!hasRole('RECEPCION') and !hasRole('ADMINISTRADOR')">
+            <p class="eyebrow">VISTA GENERAL</p>
+            <h1>Bienvenido, <span th:text="${#authentication.name}">Usuario</span></h1>
+            <p class="subtitle">Aquí tienes el estado operativo de Iron House Gym.</p>
+
+            <div class="stats">
+                <article class="stat-card"><span class="stat-icon">♧</span><p>Usuarios activos</p><h2>—</h2><small>Datos por conectar</small></article>
+                <article class="stat-card"><span class="stat-icon">♙</span><p>Clientes registrados</p><h2>—</h2><small>Datos por conectar</small></article>
+                <article class="stat-card"><span class="stat-icon">▤</span><p>Membresías vigentes</p><h2>—</h2><small>Datos por conectar</small></article>
+                <article class="stat-card"><span class="stat-icon">▤</span><p>Membresías vencidas</p><h2>—</h2><small>Datos por conectar</small></article>
+                <article class="stat-card dark-card"><span class="stat-icon red-icon">⊗</span><p>Bajas pendientes</p><h2>—</h2><small>Requieren revisión</small></article>
+            </div>
+
+            <div class="bottom-grid">
+                <section class="panel">
+                    <h2>Solicitudes pendientes</h2>
+                    <p class="subtitle">Revisa las solicitudes de baja que requieren una decisión.</p>
+                    <div class="empty-state">Las solicitudes pendientes aparecerán aquí cuando conectemos el módulo.</div>
+                </section>
+                <section class="panel quick-panel">
+                    <h2>Accesos rápidos</h2>
+                    <p class="subtitle">Operaciones frecuentes</p>
+                    <th:block sec:authorize="hasRole('ADMINISTRADOR')">
+                        <a th:href="@{/usuarios}">♧ &nbsp; Gestionar usuarios →</a>
+                        <a th:href="@{/clientes}">♙ &nbsp; Consultar clientes →</a>
+                        <a th:href="@{/membresias}">▤ &nbsp; Gestionar membresías →</a>
+                        <a th:href="@{/movimientos}">♢ &nbsp; Registro de movimientos →</a>
+                    </th:block>
+                    <th:block sec:authorize="hasRole('ENTRENADOR')">
+                        <a th:href="@{/mis-clientes}">♙ &nbsp; Consultar mis clientes →</a>
+                    </th:block>
+                    <th:block sec:authorize="hasRole('CLIENTE')">
+                        <a th:href="@{/mi-bitacora}">♢ &nbsp; Mi bitácora →</a>
+                        <a th:href="@{/mi-membresia}">▤ &nbsp; Mi membresía →</a>
+                    </th:block>
+                </section>
+            </div>
+        </section>
+    </main>
+</div>
+</body>
+</html>
