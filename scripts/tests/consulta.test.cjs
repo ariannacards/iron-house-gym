@@ -1,0 +1,21 @@
+const test=require('node:test');const assert=require('node:assert/strict');const helpers=require('../../src/main/resources/static/js/consulta.js');
+test('retorno conserva filtros de misma ruta y origen',()=>{assert.equal(helpers.retornoSeguro('/clientes?buscar=Ana&estadoFiltro=ACTIVO','/clientes','http://127.0.0.1:18087'),'/clientes?buscar=Ana&estadoFiltro=ACTIVO');});
+test('retorno rechaza origen, protocolo, credenciales y apartado ajenos',()=>{const origin='http://127.0.0.1:18087';for(const value of ['https://externo.test/clientes','javascript:alert(1)','//externo.test/clientes','http://u:p@127.0.0.1:18087/clientes','/usuarios?buscar=Ana'])assert.equal(helpers.retornoSeguro(value,'/clientes',origin),null);assert.equal(helpers.retornoSeguro('/login','/login',origin),null);});
+test('buscar opciones no cambia selección ni valor enviado',()=>{const select={value:'2',options:[{value:'',textContent:'Selecciona'},{value:'1',textContent:'José CLI-001'},{value:'2',textContent:'Ana CLI-002'},{value:'3',textContent:'Luis CLI-003'}]};assert.equal(helpers.filtrarOpciones(select,' jose '),1);assert.equal(select.value,'2');assert.equal(select.options[1].hidden,false);assert.equal(select.options[2].hidden,false);assert.equal(select.options[3].hidden,true);});
+test('buscar por código y limpiar recupera opciones sin escoger otra',()=>{const select={value:'',options:[{value:'',textContent:'Selecciona'},{value:'1',textContent:'Ana CLI-001'},{value:'2',textContent:'José CLI-002'}]};assert.equal(helpers.filtrarOpciones(select,'CLI-002'),1);assert.equal(select.value,'');assert.equal(helpers.filtrarOpciones(select,''),2);assert.ok(select.options.every(o=>!o.hidden));});
+test('normalización con tildes y cero coincidencias conserva selección',()=>{const select={value:'7',options:[{value:'7',textContent:'Ángela'},{value:'8',textContent:'Otro'}]};assert.equal(helpers.normalizar('  ÁNGELA '),'angela');assert.equal(helpers.filtrarOpciones(select,'inexistente'),0);assert.equal(select.value,'7');assert.equal(select.options[0].hidden,false);});
+test('búsqueda no vuelve a mostrar membresías deshabilitadas por pertenencia',()=>{const select={value:'',options:[{value:'',textContent:'Selecciona'},{value:'1',textContent:'Plan del cliente seleccionado',disabled:false},{value:'2',textContent:'Plan de otro cliente',disabled:true}]};assert.equal(helpers.filtrarOpciones(select,'plan'),1);assert.equal(select.options[2].hidden,true);assert.equal(select.options[2].disabled,true);assert.equal(select.value,'');});
+function documentoLista(paginado){
+ const entrada={value:'',eventos:{},addEventListener(n,f){this.eventos[n]=f;},focus(){this.enfocado=true;}},limpiar={eventos:{},addEventListener(n,f){this.eventos[n]=f;}},filas=[{dataset:{},textContent:'José CLI-001'},{dataset:{},textContent:'Ana CLI-002'}],vacio={},contador={};
+ const lista={dataset:{paginadoServidor:paginado?'true':'false'},querySelector(s){return {'[data-buscar-listado]':entrada,'[data-limpiar-listado]':limpiar,'[data-sin-resultados-listado]':vacio,'[data-contador-listado]':contador}[s];},querySelectorAll(){return filas;}};
+ const doc={querySelectorAll(s){return s==='[data-listado-completo]'?[lista]:[];},addEventListener(){},body:{}};
+ return {entrada,limpiar,filas,vacio,contador,doc};
+}
+test('lista completa busca con tildes y Limpiar recupera filas y foco',()=>{
+ const previous=global.location;global.location={origin:'http://127.0.0.1:18087',pathname:'/mis-clientes'};
+ try{const d=documentoLista(false);helpers.iniciar(d.doc);d.entrada.value='jose';d.entrada.eventos.input();assert.equal(d.filas[0].hidden,false);assert.equal(d.filas[1].hidden,true);assert.equal(d.contador.textContent,'1 resultado(s)');d.limpiar.eventos.click();assert.equal(d.entrada.value,'');assert.ok(d.filas.every(f=>!f.hidden));assert.equal(d.entrada.enfocado,true);}finally{global.location=previous;}
+});
+test('listado paginado por servidor no filtra solamente sus filas locales',()=>{
+ const previous=global.location;global.location={origin:'http://127.0.0.1:18087',pathname:'/clientes'};
+ try{const d=documentoLista(true);helpers.iniciar(d.doc);assert.equal(d.entrada.eventos.input,undefined);assert.ok(d.filas.every(f=>f.hidden===undefined));}finally{global.location=previous;}
+});

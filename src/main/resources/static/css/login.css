@@ -407,3 +407,9 @@ input {
         padding: 45px 7%;
     }
 }
+/* Estado de espera confirmado por el servidor. */
+#pausa-login[hidden]{display:none!important}
+#pausa-login{background:#f4f4f4;color:#242424;border-left:4px solid #c9001b;padding:14px 16px;margin:16px 0}
+#pausa-login p{margin:0 0 5px}
+#pausa-tiempo{font-size:1.5rem;font-variant-numeric:tabular-nums}
+.login-button:disabled{opacity:.55;cursor:not-allowed}

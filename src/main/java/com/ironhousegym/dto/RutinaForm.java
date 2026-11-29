@@ -29,4 +29,10 @@ public class RutinaForm {
     public void setEjercicios(String value){this.ejercicios=value;}
     public Boolean getPublicar(){return publicar;}
     public void setPublicar(Boolean value){this.publicar=value;}
+ private Long evaluacionId;
+ private java.util.List<SesionPlanForm> sesiones = new java.util.ArrayList<>();
+ public Long getEvaluacionId(){return evaluacionId;}
+ public void setEvaluacionId(Long v){evaluacionId=v;}
+ public java.util.List<SesionPlanForm> getSesiones(){return sesiones;}
+ public void setSesiones(java.util.List<SesionPlanForm> v){sesiones=v;}
 }

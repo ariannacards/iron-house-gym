@@ -27,4 +27,25 @@ public class EjercicioRutina {
     public void setRepeticiones(String value){this.repeticiones=value;}
     public Integer getDescansoSegundos(){return descansoSegundos;}
     public void setDescansoSegundos(Integer value){this.descansoSegundos=value;}
+ @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="catalogo_id") private EjercicioCatalogo catalogo;
+ public EjercicioCatalogo getCatalogo(){return catalogo;}
+ public void setCatalogo(EjercicioCatalogo v){catalogo=v;}
+ @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="sesion_plan_id") private SesionPlanificada sesionPlan;
+ public SesionPlanificada getSesionPlan(){return sesionPlan;}
+ public void setSesionPlan(SesionPlanificada v){sesionPlan=v;}
+ @Column(name="instrucciones_especificas",nullable=false,length=2000) private String instruccionesEspecificas = "";
+ public String getInstruccionesEspecificas(){return instruccionesEspecificas;}
+ public void setInstruccionesEspecificas(String v){instruccionesEspecificas=v;}
+ @Column(nullable=false) private int orden;
+ public int getOrden(){return orden;}
+ public void setOrden(int v){orden=v;}
+ @Column(name="descripcion_catalogo",length=2000) private String descripcionCatalogo = "";
+ public String getDescripcionCatalogo(){return descripcionCatalogo;}
+ public void setDescripcionCatalogo(String v){descripcionCatalogo=v;}
+ @Column(name="instrucciones_catalogo",length=2000) private String instruccionesCatalogo = "";
+ public String getInstruccionesCatalogo(){return instruccionesCatalogo;}
+ public void setInstruccionesCatalogo(String v){instruccionesCatalogo=v;}
+ @Column(name="imagen_catalogo",length=500) private String imagenCatalogo;
+ public String getImagenCatalogo(){return imagenCatalogo;}
+ public void setImagenCatalogo(String v){imagenCatalogo=v;}
 }

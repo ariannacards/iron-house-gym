@@ -1,0 +1,11 @@
+.git
+.local
+target
+docs
+Respaldo
+*.jar
+*.zip
+*.log
+.env
+.env.*
+*.backup

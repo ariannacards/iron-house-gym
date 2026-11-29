@@ -2,7 +2,7 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrar usuario | Iron House Gym</title><link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <title>Registrar usuario | Iron House Gym</title><link rel="stylesheet" th:href="@{/css/inicio.css}"><link rel="stylesheet" th:href="@{/css/modulos.css}">
     <style>
         .back-link{display:inline-block;margin-bottom:24px;color:#333;text-decoration:none;font-size:12px;font-weight:600}
         .form-card{max-width:760px;padding:22px;background:#fff;border:1px solid #e5e5e5;border-radius:11px}
@@ -16,23 +16,23 @@
         .btn-secondary{padding:11px 16px;background:#fff;color:#222;border:1px solid #ddd;border-radius:7px;font-size:12px;text-decoration:none}
         @media(max-width:650px){.fields-grid{grid-template-columns:1fr}.content{padding:18px 12px}}
     </style>
-<link rel="stylesheet" th:href="@{/css/validaciones.css}"></head>
+<link rel="stylesheet" th:href="@{/css/validaciones.css}"><link rel="stylesheet" th:href="@{/css/interfaz.css}"><script th:src="@{/js/interfaz.js}" defer></script><link rel="stylesheet" th:href="@{/css/navegacion.css}"><script th:src="@{/js/navegacion.js}" defer></script><link rel="stylesheet" th:href="@{/css/inicio-paneles.css}"><link rel="stylesheet" th:href="@{/css/consulta.css}"><script th:src="@{/js/consulta.js}" defer></script><link rel="stylesheet" th:href="@{/css/ui-final.css}"><script th:src="@{/js/ui-final.js}" defer></script></head>
 <body><div class="layout">
     <aside th:replace="~{fragments/modulos :: sidebar('usuarios')}"></aside>
     <main class="main"><header class="topbar"><span>IRON HOUSE / USUARIOS / REGISTRAR</span><div class="user-info"><div class="avatar" th:text="${#strings.substring(nombreAdministrador,0,1).toUpperCase()}">A</div><div><strong th:text="${nombreAdministrador}">Administrador</strong><small>Administrador</small></div></div></header>
         <section class="content">
-            <a class="back-link" th:href="@{/usuarios}">‹ &nbsp; Volver a usuarios</a>
-            <p class="eyebrow">ADMINISTRACIÓN</p><h1>Registrar usuario</h1><p class="subtitle">Crea la cuenta de acceso de un integrante del personal.</p>
+            
+            <div class="ihg-page-heading"><div class="ihg-heading-copy"><p class="eyebrow">ADMINISTRACIÓN</p><h1>Registrar usuario</h1></div><a class="ihg-page-back" th:href="@{/usuarios}"><span aria-hidden="true">←</span><span>Volver a usuarios</span></a></div>
             <div class="form-card">
                 <div class="error-box" th:if="${error}" th:text="${error}"></div>
                 <form th:action="@{/usuarios/nuevo}" th:object="${registroUsuario}" method="post">
                     <div class="fields-grid">
-                        <div class="field"><label for="nombre">Nombre completo *</label><input id="nombre" type="text" th:field="*{nombre}" maxlength="100" placeholder="Ej. Diego Ramos" required><p class="error" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></p></div>
-                        <div class="field"><label for="correo">Correo electrónico *</label><input id="correo" type="email" th:field="*{correo}" maxlength="150" placeholder="nombre@ironhouse.com" required><p class="error" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></p></div>
+                        <div class="field"><label for="nombre">Nombre completo *</label><input id="nombre" type="text" th:field="*{nombre}" maxlength="100" placeholder="Ej. Diego Ramos" required><p class="error" th:if="${#fields.hasErrors('nombre')}" th:text="${#fields.errors('nombre')[0]}" data-field-error="nombre"></p></div>
+                        <div class="field"><label for="correo">Correo electrónico *</label><input id="correo" type="email" th:field="*{correo}" maxlength="150" placeholder="nombre@ironhouse.com" required><p class="error" th:if="${#fields.hasErrors('correo')}" th:text="${#fields.errors('correo')[0]}" data-field-error="correo"></p></div>
                     </div>
-                    <div class="field" style="max-width:50%"><label for="rol">Rol *</label><select id="rol" th:field="*{rol}" required><option value="">Selecciona un rol</option><option th:each="rol : ${roles}" th:value="${rol}" th:text="${rol == T(com.ironhousegym.entity.Rol).RECEPCION ? 'Recepción' : 'Entrenador'}"></option></select><p class="error" th:if="${#fields.hasErrors('rol')}" th:errors="*{rol}"></p></div>
-                    <p class="help">El sistema generará un código de usuario y una contraseña temporal. La persona deberá cambiarla al iniciar sesión por primera vez.</p>
-                    <div class="actions"><a class="btn-secondary" th:href="@{/usuarios}">Cancelar</a><button class="btn" type="submit">Registrar usuario</button></div>
+                    <div class="field" style="max-width:50%"><label for="rol">Rol *</label><select id="rol" th:field="*{rol}" required><option value="">Selecciona un rol</option><option th:each="rol : ${roles}" th:value="${rol}" th:text="${rol == T(com.ironhousegym.entity.Rol).RECEPCION ? 'Recepción' : 'Entrenador'}"></option></select><p class="error" th:if="${#fields.hasErrors('rol')}" th:text="${#fields.errors('rol')[0]}" data-field-error="rol"></p></div>
+                    <p class="help">Recibirás una contraseña temporal que el usuario deberá cambiar al ingresar.</p>
+                    <div class="actions ihg-form-actions"><a class="btn-secondary" th:href="@{/usuarios}">Cancelar</a><button class="btn" type="submit">Registrar usuario</button></div>
                 </form>
             </div>
         </section>

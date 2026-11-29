@@ -39,7 +39,7 @@ class MembresiaServiceTest {
         membresiaService = new MembresiaService(
                 membresiaRepository,
                 usuarioRepository,
-                tipoMembresiaCatalogoRepository
+                tipoMembresiaCatalogoRepository, mock(MovimientoService.class), mock(com.ironhousegym.repository.AsignacionClienteRepository.class)
         );
     }
 
@@ -70,9 +70,9 @@ class MembresiaServiceTest {
         TipoMembresiaCatalogo catalogo =
                 crearCatalogo(TipoMembresia.MENSUAL);
 
-        LocalDate inicio = LocalDate.now().minusDays(10);
+        LocalDate inicio = com.ironhousegym.domain.FechaInicioMembresia.hoy();
 
-        when(usuarioRepository.findById(1L))
+        when(usuarioRepository.bloquearCliente(1L))
                 .thenReturn(Optional.of(cliente));
 
         when(usuarioRepository.findById(2L))
@@ -82,6 +82,8 @@ class MembresiaServiceTest {
                 "Plan Mensual"))
                 .thenReturn(Optional.of(catalogo));
 
+        when(tipoMembresiaCatalogoRepository.findById(1L)).thenReturn(Optional.of(catalogo));
+        when(membresiaRepository.siguienteNumeroCodigo()).thenReturn(1L);
         when(membresiaRepository.existsByCodigo("MEM-001"))
                 .thenReturn(false);
 
@@ -102,7 +104,7 @@ class MembresiaServiceTest {
         assertEquals(catalogo, resultado.getTipoCatalogo());
         assertEquals(inicio, resultado.getFechaInicio());
         assertEquals(
-                inicio.plusMonths(1),
+                inicio.plusDays(catalogo.getDuracionDias()-1L),
                 resultado.getFechaVencimiento()
         );
         assertEquals(EstadoMembresia.VIGENTE, resultado.getEstado());
@@ -111,8 +113,8 @@ class MembresiaServiceTest {
     }
 
     @Test
-    void CP02_rechazarFechaDeInicioFutura() {
-        LocalDate fechaFutura = LocalDate.now().plusDays(1);
+    void CP02_rechazarFechaDeInicioPasada() {
+        LocalDate fechaFutura = com.ironhousegym.domain.FechaInicioMembresia.hoy().minusDays(1);
 
         IllegalArgumentException error = assertThrows(
                 IllegalArgumentException.class,
@@ -122,7 +124,7 @@ class MembresiaServiceTest {
         );
 
         assertEquals(
-                "La fecha de inicio no puede ser futura.",
+                "La fecha de inicio no puede ser anterior a hoy.",
                 error.getMessage()
         );
 
@@ -134,14 +136,14 @@ class MembresiaServiceTest {
     void CP03_rechazarUsuarioQueNoEsClienteActivoValido() {
         Usuario usuario = crearUsuario(Rol.RECEPCION);
 
-        when(usuarioRepository.findById(1L))
+        when(usuarioRepository.bloquearCliente(1L))
                 .thenReturn(Optional.of(usuario));
 
         IllegalArgumentException error = assertThrows(
                 IllegalArgumentException.class,
                 () -> membresiaService.registrarMembresia(
                         1L, 2L, TipoMembresia.MENSUAL,
-                        LocalDate.now().minusDays(1)
+                        com.ironhousegym.domain.FechaInicioMembresia.hoy()
                 )
         );
 
@@ -162,7 +164,7 @@ class MembresiaServiceTest {
                 IllegalArgumentException.class,
                 () -> membresiaService.registrarMembresia(
                         99L, 2L, TipoMembresia.MENSUAL,
-                        LocalDate.now().minusDays(1)
+                        com.ironhousegym.domain.FechaInicioMembresia.hoy()
                 )
         );
 

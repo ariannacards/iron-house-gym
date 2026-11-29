@@ -2,6 +2,8 @@ package com.ironhousegym;
 import com.ironhousegym.entity.*;
 import com.ironhousegym.repository.*;
 import com.ironhousegym.service.EntrenamientoService;
+import com.ironhousegym.service.*;
+import com.ironhousegym.dto.*;
 import org.junit.jupiter.api.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -18,7 +20,8 @@ import static org.springframework.test.web.servlet.request.MockMvcRequestBuilder
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @Tag("database")
-@SpringBootTest(properties={"spring.datasource.url=jdbc:postgresql://127.0.0.1:5432/irongym_test"})
+@org.springframework.test.context.ActiveProfiles("test")
+@SpringBootTest
 @AutoConfigureMockMvc
 @Transactional
 class EntrenamientoFlowTest {
@@ -29,6 +32,9 @@ class EntrenamientoFlowTest {
  @Autowired RutinaRepository rutinas;
  @Autowired SesionEntrenamientoRepository sesiones;
  @Autowired PasswordEncoder encoder;
+ @Autowired EvaluacionClienteService evaluaciones;
+ @Autowired CatalogoEjercicioService catalogo;
+ @Autowired EntrenamientoService entrenamiento;
  Usuario entrenador,otroEntrenador,cliente,otroCliente;
  @BeforeEach void preparar(){
   entrenador=usuario(Rol.ENTRENADOR);otroEntrenador=usuario(Rol.ENTRENADOR);cliente=usuario(Rol.CLIENTE);otroCliente=usuario(Rol.CLIENTE);
@@ -40,11 +46,18 @@ class EntrenamientoFlowTest {
  }
  org.springframework.test.web.servlet.request.RequestPostProcessor como(Usuario u){return user(u.getCorreo()).roles(u.getRol().name());}
  Rutina crear(boolean publicar)throws Exception{
+  var ev=new EvaluacionForm();ev.setObjetivos("Mejorar fuerza");ev.setExperiencia("Principiante");ev.setObservaciones("Seguimiento inicial");
+  var evaluacion=evaluaciones.guardar(cliente.getId(),ev,entrenador.getCorreo());
+  var c=new CatalogoEjercicioForm();c.setNombre("Sentadilla "+UUID.randomUUID());c.setDescripcion("Ejercicio de fuerza");c.setInstrucciones("Realizar el movimiento controlado");
+  var ejercicio=catalogo.registrar(c,entrenador.getCorreo());
   mvc.perform(post("/planificacion/"+cliente.getId()+"/rutinas").with(como(entrenador)).with(csrf())
-   .param("titulo","Fuerza de prueba").param("objetivo","Mejorar fuerza").param("evaluacion","Principiante")
-   .param("programa","Tres días por semana").param("ejercicios","Sentadilla|3|12|60\nRemo|3|10|90").param("publicar",String.valueOf(publicar)))
+   .param("titulo","Fuerza de prueba").param("evaluacionId",evaluacion.getId().toString()).param("programa","BUILD").param("publicar","false")
+   .param("sesiones[0].nombre","Día de fuerza").param("sesiones[0].ejercicios[0].catalogoId",ejercicio.getId().toString())
+   .param("sesiones[0].ejercicios[0].series","3").param("sesiones[0].ejercicios[0].repeticiones","12").param("sesiones[0].ejercicios[0].descansoSegundos","60"))
    .andExpect(status().is3xxRedirection());
-  return rutinas.findByEntrenador_IdOrderByIdDesc(entrenador.getId()).getFirst();
+  var rutina=rutinas.findByEntrenador_IdOrderByIdDesc(entrenador.getId()).getFirst();
+  if(publicar)mvc.perform(post("/rutinas/"+rutina.getId()+"/publicar").param("confirmar","true").with(como(entrenador)).with(csrf())).andExpect(status().is3xxRedirection());
+  return rutina;
  }
  @Test void flujoCompletoDeLosRolesConPostgreSQL()throws Exception{
   mvc.perform(get("/mis-clientes").with(como(entrenador))).andExpect(status().isOk());
@@ -58,17 +71,18 @@ class EntrenamientoFlowTest {
   }
 
   mvc.perform(get("/mis-rutinas").with(como(cliente))).andExpect(status().isOk()).andExpect(model().attribute("rutinas",org.hamcrest.Matchers.hasSize(0)));
-  mvc.perform(get("/planificacion/"+cliente.getId()).param("rutinaId",r.getId().toString()).with(como(entrenador))).andExpect(status().isOk());
-  mvc.perform(post("/rutinas/"+r.getId()+"/publicar").with(como(entrenador)).with(csrf())).andExpect(status().is3xxRedirection());
+  mvc.perform(get("/planificacion/"+cliente.getId()).param("rutinaId",r.getId().toString()).with(como(entrenador))).andExpect(redirectedUrl("/planificacion/"+cliente.getId()+"/asistente?rutinaId="+r.getId()));
+  mvc.perform(post("/rutinas/"+r.getId()+"/publicar").param("confirmar","true").with(como(entrenador)).with(csrf())).andExpect(status().is3xxRedirection());
   mvc.perform(get("/rutinas").with(como(entrenador))).andExpect(status().isOk());
   mvc.perform(get("/mis-rutinas").with(como(cliente))).andExpect(status().isOk()).andExpect(model().attribute("rutinas",org.hamcrest.Matchers.hasSize(1)));
   mvc.perform(get("/mis-rutinas/"+r.getId()).with(como(cliente))).andExpect(status().isOk()).andExpect(content().string(org.hamcrest.Matchers.containsString("Sentadilla")));
   mvc.perform(get("/mis-rutinas/"+r.getId()+"/registrar").with(como(cliente))).andExpect(status().isOk());
-  mvc.perform(post("/mis-rutinas/"+r.getId()+"/registrar").with(como(cliente)).with(csrf()).param("fecha",LocalDate.now().toString()).param("resultados","Sentadilla: 3 x 12, 20 kg").param("finalizar","false")).andExpect(status().is3xxRedirection());
+  var prescripcion=entrenamiento.ejercicios(r.getId()).getFirst();String token=UUID.randomUUID().toString();
+  mvc.perform(post("/mis-rutinas/"+r.getId()+"/registrar").with(como(cliente)).with(csrf()).param("fecha",LocalDate.now().toString()).param("sesionPlanId",prescripcion.getSesionPlan().getId().toString()).param("tokenRegistro",token).param("series[0].ejercicioId",prescripcion.getId().toString()).param("series[0].numero","1").param("series[0].repeticiones","12").param("series[0].peso","20.125").param("finalizar","false")).andExpect(status().is3xxRedirection());
   var s=sesiones.findByCliente_IdOrderByFechaDescIdDesc(cliente.getId()).getFirst();
   assertEquals("BORRADOR",s.getEstado());
   mvc.perform(get("/mi-historial/"+s.getId()+"/editar").with(como(cliente))).andExpect(status().isOk());
-  mvc.perform(post("/mis-rutinas/"+r.getId()+"/registrar").with(como(cliente)).with(csrf()).param("id",s.getId().toString()).param("fecha",LocalDate.now().toString()).param("resultados","Sentadilla: 3 x 12, 20 kg").param("observaciones","Sin molestias").param("finalizar","true")).andExpect(status().is3xxRedirection());
+  mvc.perform(post("/mis-rutinas/"+r.getId()+"/registrar").with(como(cliente)).with(csrf()).param("id",s.getId().toString()).param("fecha",LocalDate.now().toString()).param("sesionPlanId",prescripcion.getSesionPlan().getId().toString()).param("tokenRegistro",token).param("series[0].ejercicioId",prescripcion.getId().toString()).param("series[0].numero","1").param("series[0].repeticiones","12").param("series[0].peso","20.125").param("observaciones","Sin molestias").param("finalizar","true")).andExpect(status().is3xxRedirection());
   assertEquals(1,sesiones.findByCliente_IdOrderByFechaDescIdDesc(cliente.getId()).size());assertEquals("COMPLETADO",s.getEstado());
   mvc.perform(get("/mi-historial").with(como(cliente))).andExpect(status().isOk());
   mvc.perform(get("/mi-historial/"+s.getId()).with(como(cliente))).andExpect(status().isOk());
@@ -82,7 +96,7 @@ class EntrenamientoFlowTest {
   var r=crear(true);
   mvc.perform(get("/mis-rutinas/"+r.getId()).with(como(otroCliente))).andExpect(status().isForbidden());
   mvc.perform(get("/planificacion/"+cliente.getId()).with(como(otroEntrenador))).andExpect(status().isForbidden());
-  mvc.perform(post("/rutinas/"+r.getId()+"/publicar").with(como(otroEntrenador)).with(csrf())).andExpect(status().isForbidden());
+  mvc.perform(post("/rutinas/"+r.getId()+"/publicar").param("confirmar","true").with(como(otroEntrenador)).with(csrf())).andExpect(status().isForbidden());
   mvc.perform(get("/mis-clientes").with(como(cliente))).andExpect(status().isForbidden());
   mvc.perform(post("/mis-rutinas/"+r.getId()+"/registrar").with(como(otroCliente)).with(csrf()).param("fecha",LocalDate.now().toString()).param("resultados","Prueba").param("finalizar","true")).andExpect(status().isForbidden());
  }

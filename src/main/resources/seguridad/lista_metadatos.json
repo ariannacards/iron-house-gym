@@ -1,0 +1,10 @@
+{
+  "fuente": "https://raw.githubusercontent.com/danielmiessler/SecLists/c205c36a445bff37f8e58a9ec829105cd4975c58/Passwords/Common-Credentials/xato-net-10-million-passwords-100000.txt",
+  "commit": "c205c36a445bff37f8e58a9ec829105cd4975c58",
+  "fecha_descarga": "2026-11-24",
+  "lineas_fuente": 100000,
+  "valores_distintos": 96518,
+  "sha256_fuente": "1472aafa2561df5e3293aee252aee3ca660c12b399a283cf808bb01b39be388b",
+  "sha256_lista": "38c26bc06cc7466e2f5d607ba97992bf31c95707fea54e7c9979c64d7a651d21",
+  "licencia": "MIT; conservar LICENSE_SecLists. Lista pública conocida; NO garantiza detectar todas las filtraciones. No hay consultas externas con contraseñas de usuarios."
+}

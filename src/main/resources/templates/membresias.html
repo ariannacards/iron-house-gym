@@ -244,7 +244,7 @@
         }
     </style>
 <link rel="stylesheet" th:href="@{/css/modulos.css}">
-</head>
+<link rel="stylesheet" th:href="@{/css/interfaz.css}"><script th:src="@{/js/interfaz.js}" defer></script><link rel="stylesheet" th:href="@{/css/navegacion.css}"><script th:src="@{/js/navegacion.js}" defer></script><link rel="stylesheet" th:href="@{/css/inicio-paneles.css}"><link rel="stylesheet" th:href="@{/css/consulta.css}"><script th:src="@{/js/consulta.js}" defer></script><link rel="stylesheet" th:href="@{/css/ui-final.css}"><script th:src="@{/js/ui-final.js}" defer></script></head>
 
 <body>
 <div class="layout">
@@ -263,20 +263,14 @@
                 </div>
                 <div>
                     <strong th:text="${#authentication.name}">Usuario</strong>
-                    <small sec:authentication="principal.authorities">Rol</small>
+                    <small th:text="${#authorization.expression('hasRole(''ADMINISTRADOR'')') ? 'Administrador' : (#authorization.expression('hasRole(''RECEPCION'')') ? 'Recepción' : (#authorization.expression('hasRole(''ENTRENADOR'')') ? 'Entrenador' : 'Cliente'))}">Rol</small>
                 </div>
             </div>
         </header>
 
-        <section class="content">
+        <section class="content" data-server-paged="true" data-paginado-servidor="true">
 
-            <div class="page-heading">
-                <p class="eyebrow">GESTIÓN</p>
-                <h1>Membresías</h1>
-                <p class="subtitle">
-                    Consulta los planes asignados, su vigencia y su entrenador.
-                </p>
-            </div>
+            <div class="page-heading ihg-page-heading"><div class="ihg-heading-copy"><h1>Membresías</h1></div><a class="ihg-page-back" th:href="@{/}"><span aria-hidden="true">←</span><span>Volver al inicio</span></a></div><div class="ihg-page-actions"><p class="eyebrow">GESTIÓN</p></div>
 
             <div th:if="${mensajeExito}"
                  class="success-box"
@@ -288,39 +282,26 @@
                 <div class="lista-head">
                     <h2>Listado de membresías</h2>
 
-                    <a class="btn" th:href="@{/membresias/nueva}">
+                    <a sec:authorize="hasRole('RECEPCION')" class="btn" th:href="@{/membresias/nueva}">
                         Registrar membresía +
                     </a>
                 </div>
 
-                <div class="filtros">
-
-                    <div class="campo-busqueda">
-                        <span class="icono-busqueda">⌕</span>
-                        <input
-                            type="search"
-                            id="buscarMembresia"
-                            placeholder="Buscar por cliente o código..."
-                            aria-label="Buscar membresías por cliente o código">
-                    </div>
-
-                    <select id="filtroTipo" aria-label="Filtrar por tipo de membresía">
-                        <option value="">Todos los tipos</option>
-                    </select>
-
-                    <select id="filtroEstado" aria-label="Filtrar por estado">
-                        <option value="">Todos los estados</option>
-                    </select>
-
-                </div>
-
+                <form class="filtros membresia-filtros" id="filtrosMembresia" th:action="@{/membresias}" method="get" aria-label="Filtros de membresías">
+                    <label for="buscarMembresia">Cliente o código de membresía<input id="buscarMembresia" type="search" name="buscar" placeholder="Nombre o código" th:value="${buscar}"></label>
+                    <label for="filtroTipo">Tipo de membresía<select id="filtroTipo" name="tipoId"><option value="">Todos los tipos</option><option th:each="planFiltro : ${tiposFiltro}" th:value="${planFiltro.id}" th:text="${planFiltro.nombre}" th:selected="${tipoId == planFiltro.id}"></option></select></label>
+                    <label for="filtroEstado">Estado<select id="filtroEstado" name="estado"><option value="">Todos los estados</option><option th:each="e : ${T(com.ironhousegym.entity.EstadoMembresia).values()}" th:value="${e}" th:text="${e.name() == 'DADA_DE_BAJA' ? 'Dada de baja' : (e.name() == 'VIGENTE' ? 'Vigente' : 'Vencida')}" th:selected="${e == estadoBuscado}"></option></select></label>
+                    <label for="inicioDesde">Fecha de inicio desde<input id="inicioDesde" type="date" name="desde" th:value="${desde}"></label>
+                    <label for="inicioHasta">Fecha de inicio hasta<input id="inicioHasta" type="date" name="hasta" th:value="${hasta}"></label>
+                    <div class="filter-actions"><button class="btn" type="submit">Buscar</button><a class="text-link" th:href="@{/membresias}">Limpiar filtros</a></div>
+                </form>
                 <p class="resumen-listado" id="contadorMembresias"
-                   aria-live="polite">
-                    Cargando membresías...
+                   aria-live="polite" th:text="|${paginaResultados != null ? paginaResultados.totalElements : #lists.size(membresias)} membresía(s) encontradas.|">
+                    Membresías encontradas.
                 </p>
 
-                <div class="tabla-wrap">
-                    <table class="tabla">
+                <div class="tabla-wrap consulta-scroll">
+                    <table class="mobile-cards tabla">
                         <thead>
                         <tr>
                             <th>Código</th>
@@ -337,42 +318,42 @@
 
                         <tr th:each="m : ${membresias}" data-membresia>
                             <td class="codigo-membresia"
-                                th:text="${m.codigo}">
+                                th:text="${m.codigo}" data-label="Código">
                                 MEM-001
                             </td>
 
                             <td class="cliente-nombre"
-                                th:text="${m.cliente.nombre}">
+                                th:text="${m.cliente.nombre}" data-label="Cliente">
                                 Cliente
                             </td>
 
                             <td class="columna-tipo"
-                                th:text="${m.tipoCatalogo.nombre}">
+                                th:text="${m.nombrePlan}" data-label="Tipo">
                                 Plan Mensual
                             </td>
 
                             <td class="columna-fecha"
-                                th:text="${m.fechaInicio}">
+                                th:text="${#temporals.format(m.fechaInicio,'dd/MM/yyyy')}" data-label="Fecha de inicio">
                                 2026-10-01
                             </td>
 
                             <td class="columna-fecha"
-                                th:text="${m.fechaVencimiento}">
+                                th:text="${#temporals.format(m.fechaVencimiento,'dd/MM/yyyy')}" data-label="Vencimiento">
                                 2026-11-01
                             </td>
 
-                            <td>
+                            <td data-label="Estado">
                                 <span class="estado columna-estado"
-                                      th:text="${m.estado}">
+                                      th:classappend="${m.estado.name() == 'VIGENTE' ? 'estado-vigente' : (m.estado.name() == 'VENCIDA' ? 'estado-vencida' : (m.estado.name() == 'DADA_DE_BAJA' ? 'estado-baja' : 'estado-otro'))}"
+                                      th:text="${#strings.replace(#strings.capitalize(#strings.toLowerCase(m.estado)), '_', ' ')}">
                                     VIGENTE
                                 </span>
                             </td>
-<td><a class="text-link" th:href="@{/membresias/{id}(id=${m.id})}" th:aria-label="|Ver membresía ${m.codigo}|">Ver detalle →</a></td>
+<td data-label="Acciones"><a class="text-link" th:href="@{/membresias/{id}(id=${m.id})}" th:aria-label="|Ver membresía ${m.codigo}|">Ver detalle →</a></td>
                         </tr>
 
                         <tr id="filaSinResultados"
-                            class="fila-vacia"
-                            style="display: none;">
+                            class="fila-vacia" th:if="${#lists.isEmpty(membresias)}">
                             <td colspan="7">
                                 No se encontraron membresías con esos filtros.
                             </td>
@@ -383,208 +364,11 @@
                 </div>
 
             </div>
-        </section>
+        <div th:replace="~{fragments/modulos :: paginacion}"></div></section>
     </main>
 </div>
 
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        const buscador = document.getElementById("buscarMembresia");
-        const filtroTipo = document.getElementById("filtroTipo");
-        const filtroEstado = document.getElementById("filtroEstado");
-        const contador = document.getElementById("contadorMembresias");
-        const filaSinResultados = document.getElementById("filaSinResultados");
 
-        const filas = Array.from(
-            document.querySelectorAll("#cuerpoMembresias tr[data-membresia]")
-        );
-
-        function normalizar(texto) {
-            return (texto || "")
-                .toString()
-                .normalize("NFD")
-                .replace(/[\u0300-\u036f]/g, "")
-                .trim()
-                .toLowerCase();
-        }
-
-        function obtenerTexto(fila, selector) {
-            const elemento = fila.querySelector(selector);
-            return elemento ? elemento.textContent.trim() : "";
-        }
-
-        function textoEstado(estado) {
-            const valor = normalizar(estado);
-
-            if (valor === "vigente") return "Vigente";
-            if (valor === "vencida" || valor === "vencido") return "Vencida";
-
-            if (
-                valor.includes("baja") ||
-                valor.includes("dada_de_baja") ||
-                valor.includes("dada de baja")
-            ) {
-                return "Dada de baja";
-            }
-
-            return estado;
-        }
-
-        function aplicarClaseEstado(elemento, estado) {
-            const valor = normalizar(estado);
-
-            elemento.classList.remove(
-                "estado-vigente",
-                "estado-vencida",
-                "estado-baja",
-                "estado-otro"
-            );
-
-            if (valor === "vigente") {
-                elemento.classList.add("estado-vigente");
-            } else if (valor === "vencida" || valor === "vencido") {
-                elemento.classList.add("estado-vencida");
-            } else if (
-                valor.includes("baja") ||
-                valor.includes("dada_de_baja") ||
-                valor.includes("dada de baja")
-            ) {
-                elemento.classList.add("estado-baja");
-            } else {
-                elemento.classList.add("estado-otro");
-            }
-
-            elemento.textContent = textoEstado(estado);
-        }
-
-        function llenarFiltro(select, valores, etiquetaInicial) {
-            valores.forEach(function (valor) {
-                const opcion = document.createElement("option");
-                opcion.value = valor;
-                opcion.textContent = valor;
-                select.appendChild(opcion);
-            });
-
-            select.options[0].textContent = etiquetaInicial;
-        }
-
-        const tipos = [...new Set(
-            filas.map(fila => obtenerTexto(fila, ".columna-tipo")).filter(Boolean)
-        )].sort((a, b) => a.localeCompare(b, "es"));
-
-        const estados = [...new Set(
-            filas.map(fila => obtenerTexto(fila, ".columna-estado")).filter(Boolean)
-        )].sort((a, b) => a.localeCompare(b, "es"));
-
-        llenarFiltro(filtroTipo, tipos, "Todos los tipos");
-
-        estados.forEach(function (estado) {
-            const opcion = document.createElement("option");
-            opcion.value = estado;
-            opcion.textContent = textoEstado(estado);
-            filtroEstado.appendChild(opcion);
-        });
-
-        filas.forEach(function (fila) {
-            const celdasFecha = fila.querySelectorAll(".columna-fecha");
-
-            celdasFecha.forEach(function (celda) {
-                const fecha = celda.textContent.trim();
-                const coincidencia = fecha.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-
-                if (coincidencia) {
-                    const anio = Number(coincidencia[1]);
-                    const mes = Number(coincidencia[2]) - 1;
-                    const dia = Number(coincidencia[3]);
-
-                    celda.textContent = new Intl.DateTimeFormat("es-PE", {
-                        day: "2-digit",
-                        month: "short",
-                        year: "numeric",
-                        timeZone: "UTC"
-                    }).format(new Date(Date.UTC(anio, mes, dia)));
-                }
-            });
-
-            const elementoEstado = fila.querySelector(".columna-estado");
-
-            if (elementoEstado) {
-                aplicarClaseEstado(
-                    elementoEstado,
-                    elementoEstado.textContent.trim()
-                );
-            }
-        });
-
-        function filtrarMembresias() {
-            const texto = normalizar(buscador.value);
-            const tipoSeleccionado = normalizar(filtroTipo.value);
-            const estadoSeleccionado = normalizar(filtroEstado.value);
-
-            let visibles = 0;
-
-            filas.forEach(function (fila) {
-                const codigo = normalizar(
-                    obtenerTexto(fila, ".codigo-membresia")
-                );
-
-                const cliente = normalizar(
-                    obtenerTexto(fila, ".cliente-nombre")
-                );
-
-                const tipo = normalizar(
-                    obtenerTexto(fila, ".columna-tipo")
-                );
-
-                const estadoElemento = fila.querySelector(".columna-estado");
-                const estado = normalizar(
-                    estadoElemento ? estadoElemento.textContent : ""
-                );
-
-                const coincideTexto =
-                    !texto ||
-                    codigo.includes(texto) ||
-                    cliente.includes(texto);
-
-                const coincideTipo =
-                    !tipoSeleccionado || tipo === tipoSeleccionado;
-
-                const coincideEstado =
-                    !estadoSeleccionado || estado === estadoSeleccionado;
-
-                const mostrar =
-                    coincideTexto && coincideTipo && coincideEstado;
-
-                fila.style.display = mostrar ? "" : "none";
-
-                if (mostrar) {
-                    visibles++;
-                }
-            });
-
-            if (visibles === 0) {
-                filaSinResultados.style.display = "";
-                filaSinResultados.querySelector("td").textContent =
-                    filas.length === 0
-                        ? "Aún no hay membresías registradas."
-                        : "No se encontraron membresías con esos filtros.";
-            } else {
-                filaSinResultados.style.display = "none";
-            }
-
-            contador.textContent =
-                visibles + (visibles === 1
-                    ? " membresía encontrada"
-                    : " membresías encontradas");
-        }
-
-        buscador.addEventListener("input", filtrarMembresias);
-        filtroTipo.addEventListener("change", filtrarMembresias);
-        filtroEstado.addEventListener("change", filtrarMembresias);
-
-        filtrarMembresias();
-    });
-</script>
 
 </body>
 </html>

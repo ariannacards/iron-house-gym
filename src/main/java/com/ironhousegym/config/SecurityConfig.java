@@ -2,20 +2,19 @@
 package com.ironhousegym.config;
 
 import com.ironhousegym.entity.Usuario;
-import com.ironhousegym.repository.UsuarioRepository;
 import com.ironhousegym.service.UsuarioDetailsService;
 
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 
-import java.time.LocalDateTime;
+import java.time.Clock;
+import com.ironhousegym.service.IntentosAccesoService;
 
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
-import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -26,14 +25,29 @@ import org.springframework.security.web.access.intercept.AuthorizationFilter;
 
 @Configuration
 @EnableMethodSecurity
+@org.springframework.context.annotation.Import(IntentosAccesoService.class)
 public class SecurityConfig {
 
-        private static final int MAX_INTENTOS = 3;
-        private static final int MINUTOS_BLOQUEO = 15;
+        @Bean
+        public Clock relojSeguridad() { return Clock.systemDefaultZone(); }
+
+        @Bean
+        public com.ironhousegym.service.PausaLoginService pausaLoginService(Clock relojSeguridad) {
+                return new com.ironhousegym.service.PausaLoginService(relojSeguridad);
+        }
+
+        // El filtro debe ejecutarse solo dentro de Spring Security, tras cargar la sesión.
+        @Bean
+        public org.springframework.boot.web.servlet.FilterRegistrationBean<CambioPasswordFilter> registroFiltroSesion(
+                        CambioPasswordFilter filtro) {
+                var registro = new org.springframework.boot.web.servlet.FilterRegistrationBean<>(filtro);
+                registro.setEnabled(false);
+                return registro;
+        }
 
         @Bean
         public PasswordEncoder passwordEncoder() {
-                return new BCryptPasswordEncoder();
+                return new PasswordCompatibleEncoder();
         }
 
         @Bean
@@ -49,47 +63,28 @@ public class SecurityConfig {
 
         @Bean
         public AuthenticationFailureHandler loginFailureHandler(
-                        UsuarioRepository usuarioRepository) {
+                        IntentosAccesoService intentos, com.ironhousegym.service.PausaLoginService pausas) {
 
                 return (HttpServletRequest request,
                                 HttpServletResponse response,
                                 AuthenticationException exception) -> {
 
                         String correo = request.getParameter("username");
-                        String errorFormulario = com.ironhousegym.validation.ValidadorCorreo.error(correo);
-                        String password = request.getParameter("password");
-                        if(errorFormulario==null && (password==null || password.isBlank()))
-                            errorFormulario="Ingresa tu contraseña para iniciar sesión.";
-                        if(errorFormulario!=null){
-                            request.getSession().setAttribute("errorFormularioLogin",errorFormulario);
-                            response.sendRedirect(request.getContextPath()+"/login?formulario");return;
+                        String errorFormulario = errorFormulario(request);
+                        if (errorFormulario != null) {
+                                request.getSession().setAttribute("errorFormularioLogin", errorFormulario);
+                                response.sendRedirect(request.getContextPath() + "/login?formulario");
+                                return;
                         }
 
+                        if (exception instanceof org.springframework.security.authentication.BadCredentialsException) {
+                                intentos.registrarFallo(correo);
+                        }
 
-                        if (correo != null && !correo.isBlank()) {
-                                usuarioRepository.findByCorreo(
-                                                correo.trim().toLowerCase(java.util.Locale.ROOT)).ifPresent(usuario -> {
-                                                        if (!usuario.isActivo()) {
-                                                                return;
-                                                        }
-
-                                                        LocalDateTime ahora = LocalDateTime.now();
-
-                                                        if (usuario.getBloqueadoHasta() != null
-                                                                        && usuario.getBloqueadoHasta().isAfter(ahora)) {
-                                                                return;
-                                                        }
-
-                                                        usuario.setIntentosFallidos(
-                                                                        usuario.getIntentosFallidos() + 1);
-
-                                                        if (usuario.getIntentosFallidos() >= MAX_INTENTOS) {
-                                                                usuario.setBloqueadoHasta(
-                                                                                ahora.plusMinutes(MINUTOS_BLOQUEO));
-                                                        }
-
-                                                        usuarioRepository.save(usuario);
-                                                });
+                        if (exception instanceof org.springframework.security.authentication.BadCredentialsException
+                                || exception instanceof org.springframework.security.authentication.LockedException
+                                || exception instanceof org.springframework.security.authentication.DisabledException) {
+                                pausas.fallo(request.getSession());
                         }
 
                         response.sendRedirect(
@@ -97,18 +92,27 @@ public class SecurityConfig {
                 };
         }
 
+        private String errorFormulario(HttpServletRequest request) {
+                String error = com.ironhousegym.validation.ValidadorCorreo.error(request.getParameter("username"));
+                String password = request.getParameter("password");
+                return error == null && (password == null || password.isBlank())
+                                ? "Ingresa tu contraseña para iniciar sesión." : error;
+        }
+
         @Bean
         public AuthenticationSuccessHandler loginSuccessHandler(
-                        UsuarioRepository usuarioRepository) {
+                        IntentosAccesoService intentos, com.ironhousegym.service.PausaLoginService pausas) {
 
                 return (request, response, authentication) -> {
-                        Usuario usuario = usuarioRepository
-                                        .findByCorreo(authentication.getName())
-                                        .orElseThrow();
-
-                        usuario.setIntentosFallidos(0);
-                        usuario.setBloqueadoHasta(null);
-                        usuarioRepository.save(usuario);
+                        var cuenta = intentos.registrarExito(authentication.getName());
+                        if (cuenta.isEmpty()) {
+                                new org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler()
+                                                .logout(request, response, authentication);
+                                response.sendRedirect(request.getContextPath() + "/login?error");
+                                return;
+                        }
+                        Usuario usuario = cuenta.orElseThrow();
+                        pausas.exito(request.getSession(false));
 
                         String destino = usuario.isDebeCambiarPassword()
                                         ? "/cambiar-password"
@@ -125,17 +129,31 @@ public class SecurityConfig {
                         DaoAuthenticationProvider authenticationProvider,
                         CambioPasswordFilter cambioPasswordFilter,
                         AuthenticationSuccessHandler loginSuccessHandler,
-                        AuthenticationFailureHandler loginFailureHandler)
+                        AuthenticationFailureHandler loginFailureHandler,
+                        com.ironhousegym.service.PausaLoginService pausas, org.springframework.core.env.Environment entorno)
                         throws Exception {
 
+                if (entorno.acceptsProfiles(org.springframework.core.env.Profiles.of("produccion"))) http.requiresChannel(channel -> channel.anyRequest().requiresSecure());
                 http
+                                .exceptionHandling(errores -> errores.accessDeniedHandler((request, response, exception) -> {
+                                        response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+                                        response.setHeader("Cache-Control", "no-store");
+                                        request.setAttribute(jakarta.servlet.RequestDispatcher.ERROR_STATUS_CODE, 403);
+                                        request.getRequestDispatcher("/error").forward(request, response);
+                                }))
                                 .authenticationProvider(authenticationProvider)
+                                .addFilterBefore(new PausaLoginFilter(pausas),
+                                                org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter.class)
                                 .addFilterBefore(
                                                 cambioPasswordFilter,
                                                 AuthorizationFilter.class)
                                 .authorizeHttpRequests(auth -> auth
+                                                .requestMatchers(org.springframework.http.HttpMethod.GET, "/login/espera").permitAll()
+                                                // Conservar el estado 403 al renderizar errores de seguridad en Tomcat.
+                                                .dispatcherTypeMatchers(jakarta.servlet.DispatcherType.ERROR).permitAll()
                                                 .requestMatchers(
                                                                 "/login",
+                                                                "/error",
                                                                 "/css/**",
                                                                 "/js/**",
                                                                 "/images/**",
@@ -143,7 +161,7 @@ public class SecurityConfig {
                                                 .permitAll()
 
                                                 // Cambio de contraseña para cualquier usuario autenticado
-                                                .requestMatchers("/cambiar-password").authenticated()
+                                                .requestMatchers("/cambiar-password", "/seguridad/validar-password").authenticated()
 
                                                 // Administración de usuarios
                                                 .requestMatchers(
@@ -156,6 +174,9 @@ public class SecurityConfig {
                                                 .hasRole("RECEPCION")
                                                 .requestMatchers("/clientes/credenciales")
                                                 .hasRole("RECEPCION")
+
+                                                .requestMatchers("/clientes/*/editar").hasRole("RECEPCION")
+                                                .requestMatchers("/clientes/*/entrenador").hasAnyRole("ADMINISTRADOR", "RECEPCION")
 
                                                 // Gestión de membresías: Administrador y Recepción
                                                 .requestMatchers(
@@ -171,9 +192,15 @@ public class SecurityConfig {
                                                                 "/movimientos/**")
                                                 .hasRole("ADMINISTRADOR")
 
+                                                // La antigua operación genérica no está disponible, tampoco para Administrador.
+                                                .requestMatchers("/solicitudes-baja/*/decision", "/solicitudes-baja/*/rechazar").denyAll()
+                                                .requestMatchers("/solicitudes-baja/*/aprobar").hasRole("ADMINISTRADOR")
+
                                                 // Funciones de Recepción
                                                 .requestMatchers("/solicitudes-baja/**")
                                                 .hasAnyRole("ADMINISTRADOR", "RECEPCION")
+
+                                                .requestMatchers("/ejercicios-catalogo", "/ejercicios-catalogo/**").hasRole("ENTRENADOR")
 
                                                 // Entrenador: clientes asignados
                                                 .requestMatchers("/mis-clientes", "/mis-clientes/**", "/planificacion/**", "/rutinas", "/rutinas/**", "/seguimiento", "/seguimiento/**")
@@ -182,7 +209,7 @@ public class SecurityConfig {
                                                 // Cliente: sus propios datos
                                                 .requestMatchers(
                                                                 "/mis-rutinas", "/mis-rutinas/**", "/mi-historial", "/mi-historial/**", "/mi-bitacora", "/mi-bitacora/**",
-                                                                "/mi-membresia/**")
+                                                                "/mi-membresia/**", "/mi-calendario", "/mi-progreso", "/mi-resumen")
                                                 .hasRole("CLIENTE")
 
                                                 // Perfil para usuarios autenticados

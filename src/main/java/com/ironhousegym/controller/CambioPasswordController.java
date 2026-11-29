@@ -17,6 +17,11 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @Controller
 public class CambioPasswordController {
 
+    @ModelAttribute("cambioObligatorio")
+    public boolean cambioObligatorio(jakarta.servlet.http.HttpServletRequest request) {
+        return Boolean.TRUE.equals(request.getAttribute("cambioPasswordObligatorio"));
+    }
+
     private final UsuarioService usuarioService;
 
     public CambioPasswordController(UsuarioService usuarioService) {

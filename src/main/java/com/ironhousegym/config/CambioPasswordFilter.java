@@ -24,10 +24,10 @@ public class CambioPasswordFilter extends OncePerRequestFilter {
 
     @Override
     protected boolean shouldNotFilter(HttpServletRequest request) {
-        String ruta = request.getServletPath();
+        String ruta = ruta(request);
 
         return ruta.equals("/login")
-                || ruta.equals("/cambiar-password")
+                || ruta.equals("/error")
                 || ruta.equals("/logout")
                 || ruta.startsWith("/css/")
                 || ruta.startsWith("/js/")
@@ -53,7 +53,18 @@ public class CambioPasswordFilter extends OncePerRequestFilter {
                     .findByCorreo(autenticacion.getName())
                     .orElse(null);
 
-            if (usuario != null && usuario.isDebeCambiarPassword()) {
+            // Revocación en la siguiente solicitud protegida, también en cambio de clave.
+            if (usuario == null || !usuario.isActivo()) {
+                new org.springframework.security.web.authentication.logout.SecurityContextLogoutHandler()
+                        .logout(request, response, autenticacion);
+                response.sendRedirect(request.getContextPath() + "/login?error");
+                return;
+            }
+
+            request.setAttribute("cambioPasswordObligatorio", usuario.isDebeCambiarPassword());
+            if (usuario.isDebeCambiarPassword()
+                    && !ruta(request).equals("/cambiar-password")
+                    && !ruta(request).equals("/seguridad/validar-password")) {
                 response.sendRedirect(
                         request.getContextPath() + "/cambiar-password");
                 return;
@@ -62,4 +73,11 @@ public class CambioPasswordFilter extends OncePerRequestFilter {
 
         filterChain.doFilter(request, response);
     }
+    private String ruta(HttpServletRequest request) {
+        String servletPath = request.getServletPath();
+        return servletPath.isEmpty()
+                ? request.getRequestURI().substring(request.getContextPath().length())
+                : servletPath;
+    }
+
 }

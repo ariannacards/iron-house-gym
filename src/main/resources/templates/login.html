@@ -7,7 +7,7 @@
     <title>Iniciar sesión | Iron House Gym</title>
 
     <link rel="stylesheet" th:href="@{/css/login.css}">
-<link rel="stylesheet" th:href="@{/css/validaciones.css}"></head>
+<link rel="stylesheet" th:href="@{/css/validaciones.css}"><link rel="stylesheet" th:href="@{/css/interfaz.css}"><script th:src="@{/js/interfaz.js}" defer></script><link rel="stylesheet" th:href="@{/css/navegacion.css}"><script th:src="@{/js/navegacion.js}" defer></script><link rel="stylesheet" th:href="@{/css/inicio-paneles.css}"><link rel="stylesheet" th:href="@{/css/ui-final.css}"><script th:src="@{/js/ui-final.js}" defer></script></head>
 <body>
 
     <main class="login-container">
@@ -30,10 +30,6 @@
                     <span>FUERZA SIN<br>LÍMITES.</span>
                 </h1>
 
-                <p class="brand-description">
-                    Una plataforma para acompañar cada objetivo,
-                    cada rutina y cada progreso.
-                </p>
             </div>
 
             <p class="brand-footer">IRON HOUSE GYM · SISTEMA INTERNO</p>
@@ -45,26 +41,26 @@
                 <p class="welcome-label">BIENVENIDO DE NUEVO</p>
                 <h2>Inicia sesión</h2>
 
-                <p class="login-description">
-                    Ingresa tus credenciales para acceder a tu espacio de trabajo.
-                </p>
 
                 <div class="alert alert-error"
-                     th:if="${param.error}">
-                    Correo o contraseña incorrectos, o cuenta inactiva.
+                     th:if="${param.error != null or param.locked != null}"
+                     th:text="'No se pudo iniciar sesión. Revisa tus datos o inténtalo más tarde.'">
+                    No se pudo iniciar sesión. Revisa tus datos o inténtalo más tarde.
                 </div>
 
                 <div class="alert alert-success"
                      th:if="${param.logout}">
-                    Has cerrado sesión correctamente.
+                    Sesión cerrada.
                 </div>
 
-                <div class="alert alert-error"
-                     th:if="${param.locked}">
-                    Tu acceso está bloqueado temporalmente. Inténtalo más tarde.
-                </div>
+
 
                 <div class="alert alert-error" role="alert" th:if="${errorFormularioLogin != null}" th:text="${errorFormularioLogin}"></div>
+                <div id="pausa-login" class="alert" th:hidden="${pausaSegundos == 0}" th:attr="data-restantes=${pausaSegundos}">
+                    <p id="pausa-mensaje" role="status">Espera para volver a intentar:</p>
+                    <strong id="pausa-tiempo" role="timer" aria-live="off" th:text="${pausaTexto}">00:00</strong>
+                    <noscript><p>Actualiza la página cuando termine el plazo.</p></noscript>
+                </div>
                 <form th:action="@{/login}" method="post">
 
                     <div class="form-group">
@@ -109,14 +105,7 @@
                         </div>
                     </div>
 
-                    <div class="form-options">
-                        <label class="remember-option">
-                            <input type="checkbox" name="remember-me" disabled>
-                            <span>Recordarme en este equipo</span>
-                        </label>
-                    </div>
-
-                    <button type="submit" class="login-button">
+                    <button type="submit" id="ingresar" class="login-button" th:disabled="${pausaSegundos > 0}" th:attr="aria-describedby=${pausaSegundos > 0 ? 'pausa-mensaje' : null}">
                         <span>Iniciar sesión</span>
                         <span aria-hidden="true">→</span>
                     </button>
@@ -134,5 +123,6 @@
     </main>
 
     <script th:src="@{/js/login.js}"></script>
+    <script th:src="@{/js/pausa-login.js}" defer></script>
 <script th:src="@{/js/validaciones.js}" defer></script></body>
 </html>

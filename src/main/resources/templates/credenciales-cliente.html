@@ -76,11 +76,11 @@
             font-size: 14px;
         }
     </style>
-</head>
+<link rel="stylesheet" th:href="@{/css/interfaz.css}"><script th:src="@{/js/interfaz.js}" defer></script><link rel="stylesheet" th:href="@{/css/navegacion.css}"><script th:src="@{/js/navegacion.js}" defer></script><link rel="stylesheet" th:href="@{/css/inicio-paneles.css}"><link rel="stylesheet" th:href="@{/css/ui-final.css}"><script th:src="@{/js/ui-final.js}" defer></script></head>
 
 <body>
 <main class="tarjeta">
-    <h1>Cliente registrado</h1>
+    <div class="ihg-page-heading"><div class="ihg-heading-copy"><h1>Cliente registrado</h1></div><a class="ihg-page-back" th:href="@{/}"><span aria-hidden="true">←</span><span>Volver al inicio</span></a></div>
 
     <p>
         Guarda estas credenciales y entrégalas al cliente
@@ -108,9 +108,7 @@
         en su primer inicio de sesión.
     </p>
 
-    <a class="volver" th:href="@{/}">
-        Volver al inicio
-    </a>
+    
 </main>
 
 <script>
@@ -134,7 +132,7 @@
             );
             this.textContent = "Credenciales copiadas";
         } catch (error) {
-            alert("No se pudieron copiar. Puedes copiarlas manualmente.");
+            window.IhgUI.message('No se pudieron copiar. Puedes copiarlas manualmente.', 'Copiar credenciales');
         }
     });
 </script>

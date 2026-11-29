@@ -9,17 +9,13 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
 import java.util.Locale;
 
 @Service
 public class UsuarioService {
 
-    private static final String CARACTERES = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
-
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-    private final SecureRandom random = new SecureRandom();
 
     public UsuarioService(
             UsuarioRepository usuarioRepository,
@@ -54,7 +50,7 @@ public class UsuarioService {
         usuario.setDebeCambiarPassword(true);
         usuario.setIntentosFallidos(0);
 
-        String temporal = generarContrasenaTemporal();
+        String temporal = GeneradorContrasenaTemporal.generar();
         usuario.setPassword(passwordEncoder.encode(temporal));
 
         usuarioRepository.save(usuario);
@@ -78,16 +74,14 @@ public class UsuarioService {
             throw new IllegalArgumentException(
                     "Este registro solo permite crear clientes.");
         }
-        if (contrasenaTemporal == null || contrasenaTemporal.isBlank()
-                || contrasenaTemporal.length() < 12 || contrasenaTemporal.length() > 64) {
-            throw new IllegalArgumentException(
-                    "La contraseña temporal debe tener entre 12 y 64 caracteres.");
-        }
-        return registrarUsuarioCliente(datos, contrasenaTemporal.trim());
+        com.ironhousegym.validation.PoliticaPassword.validar(contrasenaTemporal);
+        return registrarUsuarioCliente(datos, contrasenaTemporal);
     }
 
     private String registrarUsuarioCliente(RegistroUsuarioDTO datos, String contrasenaProporcionada) {
 
+        String nombreCliente = com.ironhousegym.validation.DatosCliente.nombre(datos.getNombre());
+        com.ironhousegym.validation.DatosCliente.dni(datos.getDocumento());
         com.ironhousegym.validation.ValidadorCorreo.validar(datos.getCorreo());
         String correo = datos.getCorreo().trim()
                 .toLowerCase(Locale.ROOT);
@@ -101,19 +95,19 @@ public class UsuarioService {
         String documento = datos.getDocumento().trim()
                 .toUpperCase(Locale.ROOT);
 
-        if (usuarioRepository.existsByDocumento(documento)) {
+        if (usuarioRepository.existsByDocumento(documento) || usuarioRepository.findByDocumentoIgnoreCase(documento).isPresent()) {
             throw new IllegalArgumentException(
-                    "Ya existe un cliente con ese documento.");
+                    "Ya existe un cliente con ese DNI.");
         }
 
-        if (usuarioRepository.existsByCorreo(correo)) {
+        if (usuarioRepository.existsByCorreo(correo) || usuarioRepository.findByCorreoIgnoreCase(correo).isPresent()) {
             throw new IllegalArgumentException(
                     "Ya existe un usuario con ese correo electrónico.");
         }
 
         Usuario usuario = new Usuario();
         usuario.setCodigo(generarCodigo());
-        usuario.setNombre(datos.getNombre().trim());
+        usuario.setNombre(nombreCliente);
         usuario.setDocumento(documento);
         usuario.setCorreo(correo);
         usuario.setRol(Rol.CLIENTE);
@@ -122,7 +116,7 @@ public class UsuarioService {
         usuario.setIntentosFallidos(0);
 
         String temporal = (contrasenaProporcionada == null || contrasenaProporcionada.isBlank())
-                ? generarContrasenaTemporal()
+                ? GeneradorContrasenaTemporal.generar()
                 : contrasenaProporcionada;
         usuario.setPassword(passwordEncoder.encode(temporal));
 
@@ -132,28 +126,10 @@ public class UsuarioService {
     }
 
     private String generarCodigo() {
-        long numero = 1;
-
-        while (true) {
-            String codigo = String.format("USR-%03d", numero);
-
-            if (!usuarioRepository.existsByCodigo(codigo)) {
-                return codigo;
-            }
-
-            numero++;
-        }
-    }
-
-    private String generarContrasenaTemporal() {
-        StringBuilder password = new StringBuilder();
-
-        for (int i = 0; i < 14; i++) {
-            password.append(
-                    CARACTERES.charAt(random.nextInt(CARACTERES.length())));
-        }
-
-        return password.toString();
+        String codigo;
+        do {codigo=String.format(Locale.ROOT,"USR-%03d",usuarioRepository.siguienteNumeroCodigo());}
+        while(usuarioRepository.existsByCodigo(codigo));
+        return codigo;
     }
 
     @Transactional
@@ -171,14 +147,12 @@ public class UsuarioService {
         }
 
         String nueva = datos.getPasswordNueva();
-        if(nueva==null || nueva.isBlank())throw new IllegalArgumentException("Ingresa la nueva contraseña.");
-        if(nueva.length()<8)throw new IllegalArgumentException("La nueva contraseña debe tener al menos 8 caracteres.");
-        if(nueva.getBytes(java.nio.charset.StandardCharsets.UTF_8).length>72)
-            throw new IllegalArgumentException("La nueva contraseña es demasiado larga. Reduce su longitud, especialmente si usas emojis.");
+        com.ironhousegym.validation.PoliticaPassword.validar(nueva);
         if(datos.getConfirmarPassword()==null || datos.getConfirmarPassword().isBlank())
             throw new IllegalArgumentException("Vuelve a escribir la nueva contraseña en el campo de confirmación.");
 
-        if (!nueva.equals(datos.getConfirmarPassword())) {
+        if (!com.ironhousegym.validation.PoliticaPassword.normalizar(nueva).equals(
+                com.ironhousegym.validation.PoliticaPassword.normalizar(datos.getConfirmarPassword()))) {
             throw new IllegalArgumentException(
                     "Las contraseñas nuevas no coinciden.");
         }

@@ -9,9 +9,7 @@ public class CambiarPasswordDTO {
     @NotBlank(message = "Ingresa tu contraseña actual")
     private String passwordActual;
 
-    @NotBlank(message = "Ingresa la nueva contraseña")
-    @Size(min = 8, max = 72,
-          message = "La contraseña debe tener entre 8 y 72 caracteres")
+    @com.ironhousegym.validation.PasswordSegura
     private String passwordNueva;
 
     @NotBlank(message = "Confirma tu nueva contraseña")

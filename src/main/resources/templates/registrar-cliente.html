@@ -2,47 +2,50 @@
 <html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
 <head>
     <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Registrar cliente | Iron House Gym</title><link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <title>Registrar cliente | Iron House Gym</title><link rel="stylesheet" th:href="@{/css/inicio.css}"><link rel="stylesheet" th:href="@{/css/modulos.css}">
     <style>
         .wizard-wrap{max-width:980px;margin:0 auto}.wizard-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:22px 0}.wizard-step{padding:12px;border:1px solid #ddd;border-radius:9px;background:#fff;color:#777;font-size:12px}.wizard-step strong{display:block;color:inherit;margin-bottom:4px}.wizard-step.active{border-color:#e60020;background:#fff6f7;color:#171717}.wizard-step.active strong{color:#e60020}
         .wizard-card{padding:25px;background:#fff;border:1px solid #e6e6e6;border-radius:12px}.wizard-card h2{margin:0;font-size:19px}.wizard-card .intro{margin:8px 0 22px;color:#777;font-size:12px;line-height:1.5}.form-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:17px}.campo{display:flex;flex-direction:column;gap:7px}.campo.full{grid-column:1/-1}.campo label{font-size:12px;font-weight:bold}.campo input,.campo select{width:100%;padding:12px;border:1px solid #d7d7d7;border-radius:7px;background:#fff;color:#171717;font-size:13px}.campo input:focus,.campo select:focus{outline:2px solid #f6a0ac;border-color:#e60020}.ayuda{color:#777;font-size:11px;line-height:1.4}.wizard-actions{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:25px;padding-top:18px;border-top:1px solid #eee}.btn{display:inline-flex;justify-content:center;align-items:center;padding:12px 17px;border:0;border-radius:7px;background:#e60020;color:#fff;text-decoration:none;font-size:12px;font-weight:bold;cursor:pointer}.btn-light{background:#f3f3f3;color:#222}.btn-black{background:#111;color:#fff}.error-box{margin:12px 0;padding:12px;background:#fff0f1;border:1px solid #ffd2d7;border-radius:8px;color:#a00018;font-size:12px}.field-errors{color:#b00020;font-size:11px}.resumen{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}.resumen div{padding:14px;border:1px solid #eee;background:#fafafa;border-radius:8px}.resumen small{display:block;color:#777;font-size:10px;margin-bottom:5px}.resumen strong{font-size:13px;overflow-wrap:anywhere}.password-row{display:flex;gap:8px}.password-row input{flex:1}.password-row button{white-space:nowrap}.warning{padding:12px;background:#fff8e7;color:#775500;border-radius:8px;font-size:11px;line-height:1.5;margin-top:14px}
         @media(max-width:700px){.form-grid,.resumen{grid-template-columns:1fr}.campo.full{grid-column:auto}.wizard-card{padding:18px}.wizard-steps{gap:5px}.wizard-step{padding:9px;font-size:10px}.password-row{flex-direction:column}}
     </style>
-<link rel="stylesheet" th:href="@{/css/validaciones.css}"></head>
+<link rel="stylesheet" th:href="@{/css/validaciones.css}"><link rel="stylesheet" th:href="@{/css/interfaz.css}"><script th:src="@{/js/interfaz.js}" defer></script><link rel="stylesheet" th:href="@{/css/navegacion.css}"><script th:src="@{/js/navegacion.js}" defer></script><link rel="stylesheet" th:href="@{/css/inicio-paneles.css}"><link rel="stylesheet" th:href="@{/css/consulta.css}"><script th:src="@{/js/consulta.js}" defer></script><link rel="stylesheet" th:href="@{/css/ui-final.css}"><script th:src="@{/js/ui-final.js}" defer></script></head>
 <body>
 <div class="layout">
     <aside th:replace="~{fragments/modulos :: sidebar('clientes')}"></aside>
     <main class="main">
         <header class="topbar"><span>IRON HOUSE / CLIENTES / REGISTRAR</span><div class="user-info"><div class="avatar" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">U</div><div><strong th:text="${#authentication.name}">Usuario</strong><small>Recepción</small></div></div></header>
         <section class="content"><div class="wizard-wrap">
-            <p class="eyebrow">NUEVO REGISTRO</p><h1>Registrar cliente</h1><p class="subtitle">Completa los tres pasos para crear la cuenta y asignar su primera membresía.</p>
+            <p class="eyebrow">NUEVO REGISTRO</p><h1>Registrar cliente</h1><p class="subtitle">Crea la cuenta y su primera membresía.</p>
             <div th:if="${error}" class="error-box" th:text="${error}"></div>
             <div class="wizard-steps"><div class="wizard-step" data-step-label="1"><strong>01 · Datos del cliente</strong>Información personal</div><div class="wizard-step" data-step-label="2"><strong>02 · Membresía</strong>Plan y entrenador</div><div class="wizard-step" data-step-label="3"><strong>03 · Acceso</strong>Credenciales de cuenta</div></div>
             <form id="wizardForm" th:action="@{/clientes/nuevo}" th:object="${registroCliente}" method="post" novalidate>
-                <div th:if="${#fields.hasErrors('*')}" class="error-box">Revisa los datos indicados antes de continuar.</div>
+                
                 <section class="wizard-card wizard-pane" data-step="1">
-                    <h2>Datos del cliente</h2><p class="intro">Ingresa los datos principales que identifican al cliente en Iron House Gym.</p>
+                    <h2>Datos del cliente</h2>
                     <div class="form-grid">
-                        <div class="campo full"><label for="nombre">Nombre completo *</label><input id="nombre" type="text" th:field="*{nombre}" maxlength="100" autocomplete="name" placeholder="Ej. Mariana López"><span class="field-errors" th:if="${#fields.hasErrors('nombre')}" th:errors="*{nombre}"></span></div>
-                        <div class="campo"><label for="documento">Documento de identidad *</label><input id="documento" type="text" th:field="*{documento}" maxlength="30" autocomplete="off" placeholder="DNI o documento"><span class="field-errors" th:if="${#fields.hasErrors('documento')}" th:errors="*{documento}"></span></div>
-                        <div class="campo"><label for="correo">Correo electrónico *</label><input id="correo" type="email" th:field="*{correo}" maxlength="150" autocomplete="email" placeholder="cliente@correo.com"><span class="field-errors" th:if="${#fields.hasErrors('correo')}" th:errors="*{correo}"></span></div>
+                        <div class="campo full"><label for="nombre">Nombre completo *</label><input id="nombre" data-cliente-nombre type="text" th:field="*{nombre}" maxlength="100" autocomplete="name" placeholder="Ej. Mariana López"><span class="field-errors" th:if="${#fields.hasErrors('nombre')}" th:text="${#fields.errors('nombre')[0]}" data-field-error="nombre"></span></div>
+                        <div class="campo"><label for="documento">DNI *</label><input id="documento" data-cliente-dni type="text" th:field="*{documento}" required minlength="8" maxlength="8" pattern="[0-9]{8}" inputmode="numeric" title="El DNI debe contener exactamente 8 dígitos numéricos, sin espacios, letras ni símbolos." autocomplete="off" placeholder="8 dígitos"><span class="field-errors" th:if="${#fields.hasErrors('documento')}" th:text="${#fields.errors('documento')[0]}" data-field-error="documento"></span></div>
+                        <div class="campo"><label for="fechaNacimiento">Fecha de nacimiento *</label><input id="fechaNacimiento" type="date" th:field="*{fechaNacimiento}" th:attr="max=${fechaHoy}" data-nacimiento-cliente required><span class="field-errors" th:if="${#fields.hasErrors('fechaNacimiento')}" th:text="${#fields.errors('fechaNacimiento')[0]}" data-field-error="fechaNacimiento"></span></div>
+                        <div class="campo"><label for="celular">Celular *</label><input id="celular" type="tel" th:field="*{celular}" required minlength="9" maxlength="9" pattern="9[0-9]{8}" inputmode="numeric" autocomplete="tel-national" placeholder="9 dígitos" title="El celular debe tener 9 dígitos y comenzar con 9, sin espacios ni símbolos."><span class="field-errors" th:if="${#fields.hasErrors('celular')}" th:text="${#fields.errors('celular')[0]}" data-field-error="celular"></span></div>
+                        <div class="campo"><label for="edadCliente">Edad</label><output id="edadCliente" for="fechaNacimiento" data-edad-cliente aria-live="polite">Ingresa la fecha para calcular la edad</output></div>
+                        <div class="campo"><label for="correo">Correo electrónico *</label><input id="correo" type="email" th:field="*{correo}" maxlength="150" autocomplete="email" placeholder="cliente@correo.com"><span class="field-errors" th:if="${#fields.hasErrors('correo')}" th:text="${#fields.errors('correo')[0]}" data-field-error="correo"></span></div>
                     </div>
-                    <div class="wizard-actions"><a class="btn btn-light" th:href="@{/clientes}">Cancelar</a><button class="btn" type="button" id="continuar1">Continuar a la membresía →</button></div>
+                    <div class="wizard-actions"><a class="btn btn-light" th:href="@{/clientes}">Cancelar</a><button class="btn" type="button" id="continuar1">Continuar</button></div>
                 </section>
                 <section class="wizard-card wizard-pane" data-step="2" hidden>
-                    <h2>Configurar membresía</h2><p class="intro">Selecciona el plan, su fecha de inicio y el entrenador responsable del cliente.</p>
+                    <h2>Configurar membresía</h2>
                     <div class="form-grid">
-                        <div class="campo full"><label for="tipoCatalogoId">Plan de membresía *</label><select id="tipoCatalogoId" th:field="*{tipoCatalogoId}"><option value="">Selecciona un plan</option><option th:each="tipoPlan : ${tiposCatalogo}" th:value="${tipoPlan.id}" th:text="|${tipoPlan.nombre} · ${tipoPlan.duracionDias} días · S/ ${#numbers.formatDecimal(tipoPlan.precio,1,2)}|">Plan</option></select><span class="ayuda" th:if="${#lists.isEmpty(tiposCatalogo)}">No hay planes activos. Solicita al administrador que active o registre un tipo de membresía.</span><span class="field-errors" th:if="${#fields.hasErrors('tipoCatalogoId')}" th:errors="*{tipoCatalogoId}"></span></div>
-                        <div class="campo"><label for="fechaInicio">Fecha de inicio *</label><input id="fechaInicio" type="date" th:field="*{fechaInicio}" th:attr="max=${fechaHoy}"><span class="ayuda">La fecha no puede ser futura.</span><span class="field-errors" th:if="${#fields.hasErrors('fechaInicio')}" th:errors="*{fechaInicio}"></span></div>
-                        <div class="campo"><label for="entrenadorId">Entrenador asignado *</label><select id="entrenadorId" th:field="*{entrenadorId}"><option value="">Selecciona un entrenador</option><option th:each="entrenador : ${entrenadores}" th:value="${entrenador.id}" th:text="${entrenador.nombre}">Entrenador</option></select><span class="field-errors" th:if="${#fields.hasErrors('entrenadorId')}" th:errors="*{entrenadorId}"></span><span class="ayuda" th:if="${#lists.isEmpty(entrenadores)}">No hay entrenadores activos registrados. Registra o activa uno antes de continuar.</span></div>
+                        <div class="campo full"><label for="tipoCatalogoId">Plan de membresía *</label><select id="tipoCatalogoId" th:field="*{tipoCatalogoId}"><option value="">Selecciona un plan</option><option th:each="tipoPlan : ${tiposCatalogo}" th:value="${tipoPlan.id}" th:text="|${tipoPlan.nombre} · ${tipoPlan.duracionDias} días · S/ ${#numbers.formatDecimal(tipoPlan.precio,1,2)}|">Plan</option></select><span class="ayuda" th:if="${#lists.isEmpty(tiposCatalogo)}">No hay planes activos. Consulta con Administración.</span><span class="field-errors" th:if="${#fields.hasErrors('tipoCatalogoId')}" th:text="${#fields.errors('tipoCatalogoId')[0]}" data-field-error="tipoCatalogoId"></span></div>
+                        <div class="campo"><label for="fechaInicio">Fecha de inicio *</label><input id="fechaInicio" type="date" th:field="*{fechaInicio}" th:attr="min=${fechaHoy}" required><span class="ayuda">La fecha de inicio no puede ser anterior a hoy.</span><span class="field-errors" th:if="${#fields.hasErrors('fechaInicio')}" th:text="${#fields.errors('fechaInicio')[0]}" data-field-error="fechaInicio"></span></div>
+                        <div class="campo"><label for="entrenadorId">Entrenador asignado *</label><select id="entrenadorId" th:field="*{entrenadorId}"><option value="">Selecciona un entrenador</option><option th:each="entrenador : ${entrenadores}" th:value="${entrenador.id}" th:text="|${entrenador.nombre} · ${entrenador.codigo}|">Entrenador</option></select><span class="field-errors" th:if="${#fields.hasErrors('entrenadorId')}" th:text="${#fields.errors('entrenadorId')[0]}" data-field-error="entrenadorId"></span><span class="ayuda" th:if="${#lists.isEmpty(entrenadores)}">No hay entrenadores activos. Consulta con Administración.</span></div>
                     </div>
-                    <div class="wizard-actions"><button class="btn btn-light" type="button" data-back="1">← Volver</button><button class="btn" type="button" id="continuar2">Continuar al acceso →</button></div>
+                    <div class="wizard-actions"><button class="btn btn-light" type="button" data-back="1">← Volver</button><button class="btn" type="button" id="continuar2">Continuar</button></div>
                 </section>
                 <section class="wizard-card wizard-pane" data-step="3" hidden>
-                    <h2>Cuenta de acceso</h2><p class="intro">Genera una contraseña temporal para entregar al cliente. Se le solicitará cambiarla al iniciar sesión por primera vez.</p>
-                    <div class="form-grid"><div class="campo full"><label for="contrasenaTemporal">Contraseña temporal *</label><div class="password-row"><input id="contrasenaTemporal" type="text" th:field="*{contrasenaTemporal}" autocomplete="off" readonly><button class="btn btn-black" type="button" id="regenerarPassword">Generar otra</button><button class="btn btn-light" type="button" id="copiarPassword">Copiar</button></div><span class="field-errors" th:if="${#fields.hasErrors('contrasenaTemporal')}" th:errors="*{contrasenaTemporal}"></span></div></div>
-                    <div class="resumen"><div><small>CLIENTE</small><strong id="resumenNombre">—</strong></div><div><small>CORREO</small><strong id="resumenCorreo">—</strong></div><div><small>PLAN</small><strong id="resumenPlan">—</strong></div><div><small>ENTRENADOR</small><strong id="resumenEntrenador">—</strong></div><div><small>INICIO</small><strong id="resumenInicio">—</strong></div></div>
-                    <div class="warning">Guarda la contraseña y entrégala al cliente por un canal seguro. La cuenta y la membresía se guardarán al seleccionar «Registrar cliente».</div>
+                    <h2>Cuenta de acceso</h2><p class="intro">El cliente deberá cambiar su contraseña temporal al ingresar.</p>
+                    <p class="ayuda">Las credenciales se mostrarán una sola vez al finalizar.</p>
+                    <div class="resumen"><div><small>CLIENTE</small><strong id="resumenNombre">—</strong></div><div><small>CORREO</small><strong id="resumenCorreo">—</strong></div><div><small>FECHA DE NACIMIENTO</small><strong id="resumenNacimiento">—</strong></div><div><small>EDAD</small><strong id="resumenEdad">—</strong></div><div><small>CELULAR</small><strong id="resumenCelular">—</strong></div><div><small>PLAN</small><strong id="resumenPlan">—</strong></div><div><small>ENTRENADOR</small><strong id="resumenEntrenador">—</strong></div><div><small>INICIO</small><strong id="resumenInicio">—</strong></div></div>
+                    <div class="warning">Entrega las credenciales por un canal seguro.</div>
                     <div class="wizard-actions"><button class="btn btn-light" type="button" data-back="2">← Volver</button><button class="btn" type="submit">Registrar cliente</button></div>
                 </section>
             </form>
@@ -57,10 +60,11 @@
     const nombre = document.getElementById('nombre');
     const documento = document.getElementById('documento');
     const correo = document.getElementById('correo');
+    const nacimiento = document.getElementById('fechaNacimiento');
+    const celular = document.getElementById('celular');
     const tipo = document.getElementById('tipoCatalogoId');
     const fecha = document.getElementById('fechaInicio');
     const entrenador = document.getElementById('entrenadorId');
-    const password = document.getElementById('contrasenaTemporal');
     let pasoActual = Number(/*[[${pasoInicial}]]*/ 1) || 1;
     const hoy = /*[[${fechaHoy}]]*/ '';
 
@@ -68,54 +72,52 @@
         pasoActual = paso;
         panes.forEach(p => p.hidden = Number(p.dataset.step) !== paso);
         labels.forEach(l => l.classList.toggle('active', Number(l.dataset.stepLabel) === paso));
-        if (paso === 3) { if (!password.value) generarPassword(); actualizarResumen(); }
+        if (paso === 3) actualizarResumen();
         window.scrollTo({top: 0, behavior: 'smooth'});
     }
-    function avisar(mensaje, campo) { alert(mensaje); if (campo) campo.focus(); }
+    function avisar(mensaje, campo) { window.IhgUI.message(mensaje, 'Revisa los datos del cliente').then(() => { if (campo) campo.focus(); }); }
     function validarPaso1() {
         if (!nombre.value.trim()) { avisar('Ingresa el nombre completo.', nombre); return false; }
-        if (!documento.value.trim()) { avisar('Ingresa el documento de identidad.', documento); return false; }
+        if (!nombre.checkValidity()) { avisar(nombre.validationMessage, nombre); return false; }
+        if (!documento.checkValidity()) { avisar(documento.validationMessage, documento); return false; }
+        if (!documento.value.trim()) { avisar('Ingresa el DNI.', documento); return false; }
         if (!correo.value.trim() || !correo.checkValidity()) { avisar('Ingresa un correo electrónico válido.', correo); return false; }
+        if (!nacimiento.value) { avisar('Ingresa la fecha de nacimiento.', nacimiento); return false; }
+        const errorFecha = IhgDatosCliente.errorNacimiento(nacimiento.value, hoy);
+        if (errorFecha) { avisar(errorFecha, nacimiento); return false; }
+        const errorCelular = IhgDatosCliente.errorCelular(celular.value, true);
+        if (errorCelular) { avisar(errorCelular, celular); return false; }
         return true;
     }
     function validarPaso2() {
         if (!tipo.value) { avisar('Selecciona un plan de membresía.', tipo); return false; }
         if (!fecha.value) { avisar('Selecciona la fecha de inicio.', fecha); return false; }
-        if (hoy && fecha.value > hoy) { avisar('La fecha de inicio no puede ser futura.', fecha); return false; }
+        if (hoy && fecha.value < hoy) { avisar('La fecha de inicio no puede ser anterior a hoy.', fecha); return false; }
         if (!entrenador.value) { avisar('Selecciona un entrenador activo.', entrenador); return false; }
         return true;
     }
-    function aleatorio(max) { const n = new Uint32Array(1); crypto.getRandomValues(n); return n[0] % max; }
-    function generarPassword() {
-        const grupos = ['ABCDEFGHJKLMNPQRSTUVWXYZ', 'abcdefghijkmnopqrstuvwxyz', '23456789', '!@#$%'];
-        const todos = grupos.join('');
-        const caracteres = grupos.map(g => g[aleatorio(g.length)]);
-        while (caracteres.length < 14) caracteres.push(todos[aleatorio(todos.length)]);
-        for (let i = caracteres.length - 1; i > 0; i--) { const j = aleatorio(i + 1); [caracteres[i], caracteres[j]] = [caracteres[j], caracteres[i]]; }
-        password.value = caracteres.join('');
-    }
     function actualizarResumen() {
+        const partesNacimiento = /^(\d{4})-(\d{2})-(\d{2})$/.exec(nacimiento.value);
+        document.getElementById('resumenNacimiento').textContent = partesNacimiento ? partesNacimiento[3]+'/'+partesNacimiento[2]+'/'+partesNacimiento[1] : '—';
+        const edad = IhgDatosCliente.edad(nacimiento.value, hoy);
+        document.getElementById('resumenEdad').textContent = edad === null ? 'No registrada' : edad + ' años';
+        document.getElementById('resumenCelular').textContent = celular.value || '—';
         document.getElementById('resumenNombre').textContent = nombre.value.trim() || '—';
         document.getElementById('resumenCorreo').textContent = correo.value.trim() || '—';
         document.getElementById('resumenPlan').textContent = tipo.selectedOptions[0]?.textContent || '—';
         document.getElementById('resumenEntrenador').textContent = entrenador.selectedOptions[0]?.textContent || '—';
-        document.getElementById('resumenInicio').textContent = fecha.value || '—';
+        const inicio = /^(\d{4})-(\d{2})-(\d{2})$/.exec(fecha.value);
+        document.getElementById('resumenInicio').textContent = inicio ? `${inicio[3]}/${inicio[2]}/${inicio[1]}` : '—';
     }
     document.getElementById('continuar1').addEventListener('click', () => { if (validarPaso1()) mostrarPaso(2); });
     document.getElementById('continuar2').addEventListener('click', () => { if (validarPaso2()) mostrarPaso(3); });
     document.querySelectorAll('[data-back]').forEach(b => b.addEventListener('click', () => mostrarPaso(Number(b.dataset.back))));
-    document.getElementById('regenerarPassword').addEventListener('click', generarPassword);
-    document.getElementById('copiarPassword').addEventListener('click', async () => {
-        try { await navigator.clipboard.writeText(password.value); document.getElementById('copiarPassword').textContent = 'Copiada ✓'; }
-        catch (e) { password.select(); document.execCommand('copy'); document.getElementById('copiarPassword').textContent = 'Copiar manualmente'; }
-    });
     form.addEventListener('submit', e => {
         if (!validarPaso1()) { e.preventDefault(); mostrarPaso(1); return; }
         if (!validarPaso2()) { e.preventDefault(); mostrarPaso(2); return; }
-        if (!password.value || password.value.length < 12) { e.preventDefault(); mostrarPaso(3); generarPassword(); avisar('Se generó una nueva contraseña temporal. Vuelve a registrar el cliente.', password); }
     });
     mostrarPaso(pasoActual);
 })();
 </script>
-<script th:src="@{/js/validaciones.js}" defer></script></body>
+<script th:src="@{/js/datos-cliente.js}" defer></script><script th:src="@{/js/recepcion.js}" defer></script><script th:src="@{/js/validaciones.js}" defer></script></body>
 </html>

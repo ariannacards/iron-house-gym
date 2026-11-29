@@ -47,6 +47,43 @@ public class Membresia {
     public Membresia() {
     }
 
+    @Column(name = "plan_nombre_contratado", length = 80)
+    private String planNombreContratado;
+    @Column(name = "precio_contratado", precision = 10, scale = 2)
+    private java.math.BigDecimal precioContratado;
+    @Column(name = "duracion_contratada")
+    private Integer duracionContratada;
+    @Column(name = "datos_plan_origen", length = 50)
+    private String datosPlanOrigen;
+
+    public String getNombrePlan() {
+        return planNombreContratado != null ? planNombreContratado
+                : tipoCatalogo != null ? tipoCatalogo.getNombre()
+                : tipo != null ? tipo.getEtiqueta() : "Plan no disponible";
+    }
+    public java.math.BigDecimal getPrecioPlan() {
+        return precioContratado != null ? precioContratado : tipoCatalogo == null ? null : tipoCatalogo.getPrecio();
+    }
+    public Integer getDuracionPlan() {
+        return duracionContratada != null ? duracionContratada : tipoCatalogo == null ? null : tipoCatalogo.getDuracionDias();
+    }
+    public String getDatosPlanOrigen() { return datosPlanOrigen; }
+    public EstadoMembresia getEstadoActual() {
+        return com.ironhousegym.domain.VigenciaMembresia.estado(estado,fechaVencimiento,
+                com.ironhousegym.domain.FechaInicioMembresia.hoy());
+    }
+    public boolean tieneCondicionesConservadas() { return planNombreContratado != null; }
+
+    /** Conserva valores conocidos sin reconstruir ni sobrescribir historia anterior. */
+    public void conservarCondiciones(String origen) {
+        if (planNombreContratado == null && tipoCatalogo != null) {
+            planNombreContratado = tipoCatalogo.getNombre();
+            precioContratado = tipoCatalogo.getPrecio();
+            duracionContratada = tipoCatalogo.getDuracionDias();
+            datosPlanOrigen = origen;
+        }
+    }
+
     @PrePersist
     public void inicializarFechaRegistro() {
         if (fechaRegistro == null) {
@@ -127,11 +164,7 @@ public class Membresia {
     }
 
     public EstadoMembresia getEstado() {
-        if (estado == EstadoMembresia.VIGENTE && fechaVencimiento != null
-                && fechaVencimiento.isBefore(LocalDate.now())) {
-            return EstadoMembresia.VENCIDA;
-        }
-        return estado;
+        return com.ironhousegym.domain.VigenciaMembresia.estado(estado, fechaVencimiento, LocalDate.now());
     }
 
     public void setEstado(EstadoMembresia estado) {

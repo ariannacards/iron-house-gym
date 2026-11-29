@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Gestión de usuarios | Iron House Gym</title>
-    <link rel="stylesheet" th:href="@{/css/inicio.css}">
+    <link rel="stylesheet" th:href="@{/css/inicio.css}"><link rel="stylesheet" th:href="@{/css/modulos.css}">
     <style>
         .admin-head{display:flex;align-items:flex-start;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:18px}
         .admin-head .subtitle{margin:7px 0 0}
@@ -40,7 +40,7 @@
         @media(max-width:1000px){.filters{grid-template-columns:1fr 1fr}.filters input{grid-column:1/-1}}
         @media(max-width:600px){.filters{grid-template-columns:1fr}.filters input{grid-column:auto}.filters-card{padding:12px}.content{padding:18px 12px}}
     </style>
-<link rel="stylesheet" th:href="@{/css/validaciones.css}"></head>
+<link rel="stylesheet" th:href="@{/css/validaciones.css}"><link rel="stylesheet" th:href="@{/css/interfaz.css}"><script th:src="@{/js/interfaz.js}" defer></script><link rel="stylesheet" th:href="@{/css/navegacion.css}"><script th:src="@{/js/navegacion.js}" defer></script><link rel="stylesheet" th:href="@{/css/inicio-paneles.css}"><link rel="stylesheet" th:href="@{/css/consulta.css}"><script th:src="@{/js/consulta.js}" defer></script><link rel="stylesheet" th:href="@{/css/ui-final.css}"><script th:src="@{/js/ui-final.js}" defer></script></head>
 <body>
 <div class="layout">
     <aside th:replace="~{fragments/modulos :: sidebar('usuarios')}"></aside>
@@ -51,18 +51,15 @@
             <div class="user-info"><div class="avatar" th:text="${#strings.substring(nombreAdministrador,0,1).toUpperCase()}">A</div><div><strong th:text="${nombreAdministrador}">Administrador</strong><small>Administrador</small></div></div>
         </header>
 
-        <section class="content">
+        <section class="content" data-server-paged="true" data-paginado-servidor="true">
             <div th:if="${mensajeToast}" class="toast" role="status" th:text="${mensajeToast}"></div>
             <div th:if="${error}" class="error-alert" th:text="${error}"></div>
 
-            <div class="admin-head">
-                <div>
+            <div class="admin-head ihg-page-heading"><div class="ihg-heading-copy">
                     <p class="eyebrow">ADMINISTRACIÓN</p>
                     <h1>Gestión de usuarios</h1>
-                    <p class="subtitle">Administra las cuentas de acceso y sus roles.</p>
-                </div>
-                <a class="admin-btn" th:href="@{/usuarios/nuevo}"><span>＋</span> Registrar usuario</a>
-            </div>
+                    
+                </div><a class="ihg-page-back" th:href="@{/}"><span aria-hidden="true">←</span><span>Volver al inicio</span></a></div><div class="ihg-page-actions"><a class="admin-btn" th:href="@{/usuarios/nuevo}"><span>＋</span> Registrar usuario</a></div>
 
             <section class="filters-card">
                 <form class="filters" method="get" th:action="@{/usuarios}">
@@ -76,27 +73,27 @@
                         <option value="ACTIVO" th:selected="${estadoFiltro == 'ACTIVO'}">Activos</option>
                         <option value="INACTIVO" th:selected="${estadoFiltro == 'INACTIVO'}">Inactivos</option>
                     </select>
-                    <button class="filter-button" type="submit">Filtrar</button>
+                    <button class="filter-button" type="submit">Buscar</button><a class="text-link" th:href="@{/usuarios}">Limpiar filtros</a>
                 </form>
 
-                <div class="table-wrap">
-                    <table class="users-table">
+                <div class="table-wrap consulta-scroll">
+                    <table class="mobile-cards users-table">
                         <thead><tr><th>CÓDIGO</th><th>NOMBRE</th><th>CORREO ELECTRÓNICO</th><th>ROL</th><th>ESTADO</th><th>ACCIONES</th></tr></thead>
                         <tbody>
                         <tr th:each="usuario : ${usuarios}">
-                            <td class="user-code" th:text="${usuario.codigo}">USR-001</td>
-                            <td><div class="user-name"><span class="user-avatar" th:text="${#strings.substring(usuario.nombre,0,1).toUpperCase()}">A</span><span th:text="${usuario.nombre}">Nombre Usuario</span></div></td>
-                            <td th:text="${usuario.correo}">correo@example.com</td>
-                            <td class="role-text" th:text="${usuario.rol == T(com.ironhousegym.entity.Rol).ADMINISTRADOR ? 'Administrador' : (usuario.rol == T(com.ironhousegym.entity.Rol).RECEPCION ? 'Recepción' : (usuario.rol == T(com.ironhousegym.entity.Rol).ENTRENADOR ? 'Entrenador' : 'Cliente'))}">Recepción</td>
-                            <td><span class="status-pill" th:classappend="${!usuario.activo} ? ' off' : ''" th:text="${usuario.activo ? 'Activo' : 'Inactivo'}">Activo</span></td>
-                            <td>
+                            <td class="user-code" th:text="${usuario.codigo}" data-label="CÓDIGO">USR-001</td>
+                            <td data-label="NOMBRE"><div class="user-name"><span class="user-avatar" th:text="${#strings.substring(usuario.nombre,0,1).toUpperCase()}">A</span><span th:text="${usuario.nombre}">Nombre Usuario</span></div></td>
+                            <td th:text="${usuario.correo}" data-label="CORREO ELECTRÓNICO">correo@example.com</td>
+                            <td class="role-text" th:text="${usuario.rol == T(com.ironhousegym.entity.Rol).ADMINISTRADOR ? 'Administrador' : (usuario.rol == T(com.ironhousegym.entity.Rol).RECEPCION ? 'Recepción' : (usuario.rol == T(com.ironhousegym.entity.Rol).ENTRENADOR ? 'Entrenador' : 'Cliente'))}" data-label="ROL">Recepción</td>
+                            <td data-label="ESTADO"><span class="status-pill" th:classappend="${!usuario.activo} ? ' off' : ''" th:text="${usuario.activo ? 'Activo' : 'Inactivo'}">Activo</span></td>
+                            <td data-label="ACCIONES">
                                 <div class="actions">
-                                    <a th:href="@{/usuarios/{id}/editar(id=${usuario.id})}">Editar</a>
-                                    <form class="action-form" method="post" th:action="@{/usuarios/{id}/restablecer(id=${usuario.id})}" th:if="${usuario.activo}"><button class="action-link" type="submit">Restablecer</button></form>
-                                    <form class="action-form" method="post" th:action="@{/usuarios/{id}/estado(id=${usuario.id})}" th:if="${usuario.rol != T(com.ironhousegym.entity.Rol).ADMINISTRADOR and usuario.correo != usuarioActual}">
+                                    <a th:if="${usuario.rol.name() == 'RECEPCION' or usuario.rol.name() == 'ENTRENADOR'}" th:href="@{/usuarios/{id}/editar(id=${usuario.id})}">Editar</a>
+                                    <form class="action-form" method="post" data-confirm-title="Restablecer contraseña" data-confirm-message="Se generará una nueva contraseña temporal para esta cuenta. La contraseña anterior dejará de funcionar y será obligatorio cambiar la nueva al ingresar." data-confirm-button="Restablecer contraseña" th:action="@{/usuarios/{id}/restablecer(id=${usuario.id})}" th:if="${usuario.activo}"><button data-confirm-control disabled class="action-link" type="submit">Restablecer</button><noscript><p class="mod-note">Activa JavaScript para revisar y confirmar esta operación.</p></noscript></form>
+                                    <form class="action-form" method="post" data-confirm-title="Cambiar estado de cuenta" th:attr="data-confirm-title=${usuario.activo ? 'Desactivar cuenta' : 'Activar cuenta'},data-confirm-message=${usuario.activo ? 'La cuenta no podrá acceder al sistema mientras esté inactiva. Sus registros se conservarán.' : 'La cuenta podrá volver a acceder con sus credenciales.'}" data-confirm-button="Confirmar cambio" th:action="@{/usuarios/{id}/estado(id=${usuario.id})}" th:if="${usuario.rol != T(com.ironhousegym.entity.Rol).ADMINISTRADOR and usuario.correo != usuarioActual}">
                                         <input type="hidden" name="activo" th:value="${!usuario.activo}">
-                                        <button class="action-link" type="submit" th:text="${usuario.activo ? 'Desactivar' : 'Activar'}">Desactivar</button>
-                                    </form>
+                                        <button data-confirm-control disabled class="action-link" type="submit" th:text="${usuario.activo ? 'Desactivar' : 'Activar'}">Desactivar</button>
+                                    <noscript><p class="mod-note">Activa JavaScript para revisar y confirmar esta operación.</p></noscript></form>
                                     <span class="protected" th:if="${usuario.rol == T(com.ironhousegym.entity.Rol).ADMINISTRADOR or usuario.correo == usuarioActual}">Protegido</span>
                                 </div>
                             </td>
@@ -106,7 +103,7 @@
                     </table>
                 </div>
             </section>
-        </section>
+        <div th:replace="~{fragments/modulos :: paginacion}"></div></section>
     </main>
 </div>
 <script th:src="@{/js/validaciones.js}" defer></script></body>

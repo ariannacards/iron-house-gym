@@ -3,19 +3,34 @@ package com.ironhousegym.dto;
 import com.ironhousegym.entity.TipoMembresia;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PastOrPresent;
+import com.ironhousegym.validation.InicioMembresiaValido;
 import jakarta.validation.constraints.Size;
 
 import java.time.LocalDate;
 
 public class RegistroClienteWizardDTO {
+    @jakarta.validation.constraints.NotNull(message="Ingresa la fecha de nacimiento.")
+    @com.ironhousegym.validation.NacimientoValido
+    @org.springframework.format.annotation.DateTimeFormat(iso=org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
+    private java.time.LocalDate fechaNacimiento;
+
+    @jakarta.validation.constraints.NotBlank(message="Ingresa el celular.")
+    @jakarta.validation.constraints.Pattern(regexp="(?:9[0-9]{8})?", message=com.ironhousegym.domain.DatosPersonalesCliente.CELULAR_INVALIDO)
+    private String celular;
+
+    public java.time.LocalDate getFechaNacimiento() { return fechaNacimiento; }
+    public void setFechaNacimiento(java.time.LocalDate fecha) { fechaNacimiento = fecha; }
+    public String getCelular() { return celular; }
+    public void setCelular(String valor) { celular = valor; }
+
+
 
     @NotBlank(message = "Ingresa el nombre completo.")
     @Size(max = 100, message = "El nombre no debe superar los 100 caracteres.")
     private String nombre;
 
-    @NotBlank(message = "Ingresa el documento.")
-    @Size(max = 30, message = "El documento no debe superar los 30 caracteres.")
+    @NotBlank(message = "Ingresa el DNI.")
+    @jakarta.validation.constraints.Pattern(regexp = "[0-9]{8}", message = "El DNI debe contener exactamente 8 dígitos numéricos, sin espacios, letras ni símbolos.")
     private String documento;
 
     @com.ironhousegym.validation.CorreoValido
@@ -28,14 +43,13 @@ public class RegistroClienteWizardDTO {
     public void setTipoCatalogoId(Long id){this.tipoCatalogoId=id;}
 
     @NotNull(message = "Selecciona la fecha de inicio.")
-    @PastOrPresent(message = "La fecha de inicio no puede ser futura.")
+    @InicioMembresiaValido
+    @org.springframework.format.annotation.DateTimeFormat(iso=org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
     private LocalDate fechaInicio;
 
     @NotNull(message = "Selecciona un entrenador.")
     private Long entrenadorId;
 
-    @NotBlank(message = "Genera una contraseña temporal.")
-    @Size(min = 12, max = 64, message = "La contraseña temporal debe tener al menos 12 caracteres.")
     private String contrasenaTemporal;
 
     public String getNombre() { return nombre; }

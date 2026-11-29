@@ -12,4 +12,9 @@ public class MovimientoService {
  var auth=SecurityContextHolder.getContext().getAuthentication();
  repository.save(new Movimiento(auth==null?"Sistema":auth.getName(),accion,detalle));
  }
+ @Transactional
+ public void registrarComo(String actor,String accion,String detalle){
+  repository.save(new Movimiento(actor,accion,detalle));
+ }
+
 }

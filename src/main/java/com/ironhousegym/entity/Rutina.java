@@ -21,6 +21,12 @@ public class Rutina {
     private String estado;
     @Column(nullable=false)
     private LocalDateTime fechaCreacion;
+    @Column(name="publicada_en") private LocalDateTime publicadaEn;
+    @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="origen_rutina_id") private Rutina origen;
+    public LocalDateTime getPublicadaEn(){return publicadaEn;}
+    public void setPublicadaEn(LocalDateTime value){publicadaEn=value;}
+    public Rutina getOrigen(){return origen;}
+    public void setOrigen(Rutina value){origen=value;}
     public Long getId(){return id;}
     public void setId(Long value){this.id=value;}
     public Usuario getCliente(){return cliente;}
@@ -39,4 +45,13 @@ public class Rutina {
     public void setEstado(String value){this.estado=value;}
     public LocalDateTime getFechaCreacion(){return fechaCreacion;}
     public void setFechaCreacion(LocalDateTime value){this.fechaCreacion=value;}
+ @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="evaluacion_id") private EvaluacionCliente evaluacionReferencia;
+ public EvaluacionCliente getEvaluacionReferencia(){return evaluacionReferencia;}
+ public void setEvaluacionReferencia(EvaluacionCliente v){evaluacionReferencia=v;}
+ @Enumerated(EnumType.STRING) @Column(name="programa_validado",length=20) private ProgramaBExperience programaValidado;
+ public ProgramaBExperience getProgramaValidado(){return programaValidado;}
+ public void setProgramaValidado(ProgramaBExperience v){programaValidado=v;}
+ @Column(name="estructura_version",nullable=false) private int estructuraVersion;
+ public int getEstructuraVersion(){return estructuraVersion;}
+ public void setEstructuraVersion(int v){estructuraVersion=v;}
 }

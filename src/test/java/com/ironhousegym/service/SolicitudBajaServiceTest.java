@@ -33,7 +33,7 @@ class SolicitudBajaServiceTest {
         MembresiaRepository membresiaRepository = mock(MembresiaRepository.class);
         UsuarioRepository usuarioRepository = mock(UsuarioRepository.class);
         SolicitudBajaService service = new SolicitudBajaService(
-                solicitudRepository, membresiaRepository, usuarioRepository);
+                solicitudRepository, membresiaRepository, usuarioRepository, mock(MovimientoService.class));
 
         Usuario cliente = new Usuario();
         cliente.setId(1L);
@@ -42,6 +42,8 @@ class SolicitudBajaServiceTest {
 
         Usuario recepcion = new Usuario();
         recepcion.setId(2L);
+        recepcion.setRol(Rol.RECEPCION);
+        recepcion.setCorreo("recepcion@ironhousegym.com");
         Membresia membresia = new Membresia();
         membresia.setId(3L);
         membresia.setCliente(cliente);
@@ -51,8 +53,8 @@ class SolicitudBajaServiceTest {
         when(usuarioRepository.findById(1L)).thenReturn(Optional.of(cliente));
         when(usuarioRepository.findByCorreo("recepcion@ironhousegym.com"))
                 .thenReturn(Optional.of(recepcion));
-        when(membresiaRepository.findById(3L)).thenReturn(Optional.of(membresia));
-        when(solicitudRepository.findAll()).thenReturn(List.of());
+        when(membresiaRepository.bloquearParaBaja(3L)).thenReturn(Optional.of(membresia));
+        when(solicitudRepository.siguienteNumeroCodigo()).thenReturn(1L);
         when(solicitudRepository.save(any(SolicitudBaja.class)))
                 .thenAnswer(invocacion -> invocacion.getArgument(0));
 

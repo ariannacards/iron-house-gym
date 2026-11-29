@@ -17,19 +17,26 @@ public class RegistroClienteCompletoService {
     private final UsuarioService usuarioService;
     private final MembresiaService membresiaService;
     private final UsuarioRepository usuarioRepository;
+    private final MovimientoService movimientos;
 
     public RegistroClienteCompletoService(
             UsuarioService usuarioService,
             MembresiaService membresiaService,
-            UsuarioRepository usuarioRepository) {
+            UsuarioRepository usuarioRepository, MovimientoService movimientos) {
         this.usuarioService = usuarioService;
         this.membresiaService = membresiaService;
         this.usuarioRepository = usuarioRepository;
+        this.movimientos = movimientos;
     }
 
     /** Guarda la cuenta del cliente y su primera membresía en una sola transacción. */
     @Transactional
-    public RegistroClienteCompletoResultado registrar(RegistroClienteWizardDTO datos) {
+    public RegistroClienteCompletoResultado registrar(RegistroClienteWizardDTO datos, String correoRecepcion) {
+        usuarioRepository.findByCorreo(correoRecepcion).filter(u->u.isActivo()&&u.getRol()==Rol.RECEPCION)
+                .orElseThrow(()->new org.springframework.security.access.AccessDeniedException("Solo Recepción puede registrar clientes."));
+        com.ironhousegym.validation.DatosCliente.dni(datos.getDocumento());
+        com.ironhousegym.domain.FechaInicioMembresia.validar(datos.getFechaInicio());
+        com.ironhousegym.domain.DatosPersonalesCliente.validar(datos.getFechaNacimiento(), datos.getCelular(), true);
         RegistroUsuarioDTO usuarioDatos = new RegistroUsuarioDTO();
         usuarioDatos.setNombre(datos.getNombre());
         usuarioDatos.setDocumento(datos.getDocumento());
@@ -37,12 +44,16 @@ public class RegistroClienteCompletoService {
         usuarioDatos.setRol(Rol.CLIENTE);
 
         String contrasenaTemporal = usuarioService.registrarCliente(
-                usuarioDatos, datos.getContrasenaTemporal());
+                usuarioDatos);
 
         String correoNormalizado = datos.getCorreo().trim().toLowerCase(Locale.ROOT);
         Usuario cliente = usuarioRepository.findByCorreo(correoNormalizado)
                 .orElseThrow(() -> new IllegalArgumentException(
                         "No se pudo recuperar el cliente recién registrado."));
+
+        cliente.setFechaNacimiento(datos.getFechaNacimiento());
+        cliente.setCelular(datos.getCelular());
+        usuarioRepository.save(cliente);
 
         Membresia membresia = datos.getTipoCatalogoId()!=null
             ? membresiaService.registrarDesdeCatalogo(cliente.getId(),datos.getEntrenadorId(),datos.getTipoCatalogoId(),datos.getFechaInicio())
@@ -52,6 +63,7 @@ public class RegistroClienteCompletoService {
                 datos.getTipo(),
                 datos.getFechaInicio());
 
+        movimientos.registrarComo(correoRecepcion,"CLIENTE_REGISTRADO","Cliente "+cliente.getCodigo()+"; membresía "+membresia.getCodigo());
         return new RegistroClienteCompletoResultado(
                 cliente.getCodigo(),
                 cliente.getNombre(),

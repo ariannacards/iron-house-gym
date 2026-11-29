@@ -7,15 +7,12 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.security.SecureRandom;
 import java.util.Locale;
 
 @Service
 public class UsuarioAdminService {
-    private static final String CARACTERES = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789!@#$%";
     private final UsuarioRepository usuarioRepository;
     private final PasswordEncoder passwordEncoder;
-    private final SecureRandom random = new SecureRandom();
 
     public UsuarioAdminService(UsuarioRepository usuarioRepository, PasswordEncoder passwordEncoder) {
         this.usuarioRepository = usuarioRepository;
@@ -30,6 +27,9 @@ public class UsuarioAdminService {
         com.ironhousegym.validation.ValidadorCorreo.validar(correo);
         Usuario usuario = usuarioRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("No se encontró el usuario."));
+        if (usuario.getRol()!=Rol.RECEPCION && usuario.getRol()!=Rol.ENTRENADOR) {
+            throw new org.springframework.security.access.AccessDeniedException("Este formulario solo permite actualizar cuentas del personal de Recepción y Entrenador.");
+        }
         String correoNormalizado = correo.trim().toLowerCase(Locale.ROOT);
         usuarioRepository.findByCorreo(correoNormalizado).ifPresent(existente -> {
             if (!existente.getId().equals(usuario.getId())) {
@@ -68,7 +68,7 @@ public class UsuarioAdminService {
             throw new IllegalArgumentException("Activa la cuenta antes de restablecer su contraseña.");
         }
 
-        String temporal = generarContrasenaTemporal();
+        String temporal = GeneradorContrasenaTemporal.generar();
         usuario.setPassword(passwordEncoder.encode(temporal));
         usuario.setDebeCambiarPassword(true);
         usuario.setIntentosFallidos(0);
@@ -77,11 +77,4 @@ public class UsuarioAdminService {
         return temporal;
     }
 
-    private String generarContrasenaTemporal() {
-        StringBuilder password = new StringBuilder();
-        for (int i = 0; i < 14; i++) {
-            password.append(CARACTERES.charAt(random.nextInt(CARACTERES.length())));
-        }
-        return password.toString();
-    }
 }

@@ -1,0 +1,1 @@
+.calendario-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:20px}.calendario-dia{min-height:75px;padding:8px;border:1px solid #ddd;border-radius:6px;overflow-wrap:anywhere}.fuera-mes{opacity:.5}.calendario-dia p{font-size:12px}@media(max-width:650px){.calendario-dia{padding:3px;min-height:65px}.calendario-dia p{font-size:10px}}

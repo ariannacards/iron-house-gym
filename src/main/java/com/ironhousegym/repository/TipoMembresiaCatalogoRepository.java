@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Optional;
 
 public interface TipoMembresiaCatalogoRepository
-        extends JpaRepository<TipoMembresiaCatalogo, Long> {
+        extends JpaRepository<TipoMembresiaCatalogo, Long>, org.springframework.data.jpa.repository.JpaSpecificationExecutor<TipoMembresiaCatalogo> {
 
     List<TipoMembresiaCatalogo> findAllByOrderByIdAsc();
 

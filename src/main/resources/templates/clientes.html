@@ -20,44 +20,44 @@
         @media(max-width:700px){.busqueda{max-width:none;width:100%}.clientes-toolbar .btn{width:100%}th,td{padding:12px}}
     </style>
 <link rel="stylesheet" th:href="@{/css/modulos.css}">
-<link rel="stylesheet" th:href="@{/css/validaciones.css}"></head>
+<link rel="stylesheet" th:href="@{/css/validaciones.css}"><link rel="stylesheet" th:href="@{/css/interfaz.css}"><script th:src="@{/js/interfaz.js}" defer></script><link rel="stylesheet" th:href="@{/css/navegacion.css}"><script th:src="@{/js/navegacion.js}" defer></script><link rel="stylesheet" th:href="@{/css/inicio-paneles.css}"><link rel="stylesheet" th:href="@{/css/consulta.css}"><script th:src="@{/js/consulta.js}" defer></script><link rel="stylesheet" th:href="@{/css/ui-final.css}"><script th:src="@{/js/ui-final.js}" defer></script></head>
 <body>
 <div class="layout">
     <aside th:replace="~{fragments/modulos :: sidebar('clientes')}"></aside>
     <main class="main">
-        <header class="topbar"><span>IRON HOUSE / CLIENTES</span><div class="user-info"><div class="avatar" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">U</div><div><strong th:text="${#authentication.name}">Usuario</strong><small sec:authentication="principal.authorities">Rol</small></div></div></header>
-        <section class="content">
-            <p class="eyebrow">GESTIÓN DE CLIENTES</p>
-            <h1>Clientes</h1>
-            <p class="subtitle">Consulta los clientes registrados y sus datos principales.</p>
+        <header class="topbar"><span>IRON HOUSE / CLIENTES</span><div class="user-info"><div class="avatar" th:text="${#strings.substring(#authentication.name,0,1).toUpperCase()}">U</div><div><strong th:text="${#authentication.name}">Usuario</strong><small th:text="${#authorization.expression('hasRole(''ADMINISTRADOR'')') ? 'Administrador' : (#authorization.expression('hasRole(''RECEPCION'')') ? 'Recepción' : (#authorization.expression('hasRole(''ENTRENADOR'')') ? 'Entrenador' : 'Cliente'))}">Rol</small></div></div></header>
+        <section class="content" data-server-paged="true" data-paginado-servidor="true">
+            <div class="ihg-page-heading"><div class="ihg-heading-copy"><p class="eyebrow">GESTIÓN DE CLIENTES</p>
+            <h1>Clientes</h1></div><a class="ihg-page-back" th:href="@{/}"><span aria-hidden="true">←</span><span>Volver al inicio</span></a></div>
+            
             <div class="clientes-toolbar">
-                <form class="busqueda" th:action="@{/clientes}" method="get">
+                <form class="busqueda consulta-toolbar" th:action="@{/clientes}" method="get">
                     <input type="search" name="buscar" placeholder="Buscar por nombre, código, documento o correo" th:value="${buscar}">
-                    <button class="btn btn-sec" type="submit">Buscar</button>
-                    <a class="btn btn-sec" th:href="@{/clientes}">Limpiar</a>
+                    <label class="sr-only" for="estadoCuentaCliente">Estado de la cuenta de acceso</label><select id="estadoCuentaCliente" name="estadoFiltro" aria-label="Estado de la cuenta de acceso"><option value="TODOS">Todas las cuentas</option><option value="ACTIVO" th:selected="${estadoFiltro == 'ACTIVO'}">Cuentas activas</option><option value="INACTIVO" th:selected="${estadoFiltro == 'INACTIVO'}">Cuentas inactivas</option></select><button class="btn btn-sec" type="submit">Buscar</button>
+                    <a class="btn btn-sec" th:href="@{/clientes}">Limpiar filtros</a>
                 </form>
                 <a class="btn" sec:authorize="hasRole('RECEPCION')" th:href="@{/clientes/nuevo}">+ Registrar cliente</a>
             </div>
             <div class="tabla-panel">
                 <div class="tabla-cabecera"><div><h2>Listado de clientes</h2><p th:text="|${cantidadClientes} resultado(s)|">0 resultados</p></div></div>
-                <div class="tabla-scroll">
-                    <table>
-                        <thead><tr><th>CÓDIGO</th><th>NOMBRE COMPLETO</th><th>DOCUMENTO</th><th>CORREO</th><th>ESTADO</th><th>ACCIONES</th></tr></thead>
+                <div class="tabla-scroll consulta-scroll">
+                    <table class="mobile-cards">
+                        <thead><tr><th>CÓDIGO</th><th>NOMBRE COMPLETO</th><th>DOCUMENTO</th><th>CORREO</th><th>CUENTA DE ACCESO</th><th>ACCIONES</th></tr></thead>
                         <tbody>
                         <tr th:each="cliente : ${clientes}">
-                            <td th:text="${cliente.codigo}">CLI-001</td>
-                            <td th:text="${cliente.nombre}">Nombre del cliente</td>
-                            <td th:text="${cliente.documento != null ? cliente.documento : '—'}">—</td>
-                            <td th:text="${cliente.correo}">correo@ejemplo.com</td>
-                            <td><span class="estado" th:classappend="${cliente.activo ? ' activo' : ' inactivo'}" th:text="${cliente.activo ? 'Activo' : 'Inactivo'}">Activo</span></td>
-<td><a class="text-link" th:href="@{/clientes/{id}(id=${cliente.id})}" th:aria-label="|Ver detalle de ${cliente.nombre}|">Ver detalle →</a></td>
+                            <td th:text="${cliente.codigo}" data-label="CÓDIGO">CLI-001</td>
+                            <td th:text="${cliente.nombre}" data-label="NOMBRE COMPLETO">Nombre del cliente</td>
+                            <td th:text="${cliente.documento != null ? cliente.documento : '—'}" data-label="DOCUMENTO">—</td>
+                            <td th:text="${cliente.correo}" data-label="CORREO">correo@ejemplo.com</td>
+                            <td data-label="CUENTA DE ACCESO"><span class="estado" th:classappend="${cliente.activo ? ' activo' : ' inactivo'}" th:text="${cliente.activo ? 'Activo' : 'Inactivo'}">Activo</span></td>
+<td data-label="ACCIONES"><a class="text-link" th:href="@{/clientes/{id}(id=${cliente.id})}" th:aria-label="|Ver detalle de ${cliente.nombre}|">Ver detalle →</a></td>
                         </tr>
                         <tr th:if="${#lists.isEmpty(clientes)}"><td colspan="6" class="sin-resultados">No se encontraron clientes. Registra un cliente nuevo o cambia el término de búsqueda.</td></tr>
                         </tbody>
                     </table>
                 </div>
             </div>
-        </section>
+        <div th:replace="~{fragments/modulos :: paginacion}"></div></section>
     </main>
 </div>
 <script th:src="@{/js/validaciones.js}" defer></script></body>

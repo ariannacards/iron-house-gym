@@ -14,23 +14,28 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
 @Controller
 public class SolicitudBajaController {
+    private final com.ironhousegym.service.ConsultaListadosService consultas;
 
     private final SolicitudBajaService solicitudService;
-    private final com.ironhousegym.service.MovimientoService movimientos;
 
-    public SolicitudBajaController(SolicitudBajaService solicitudService, com.ironhousegym.service.MovimientoService movimientos) {
-        this.movimientos = movimientos;
+    public SolicitudBajaController(SolicitudBajaService solicitudService, com.ironhousegym.service.ConsultaListadosService consultas) {
+        this.consultas=consultas;
         this.solicitudService = solicitudService;
     }
 
     @GetMapping("/solicitudes-baja")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'RECEPCION')")
-    public String listar(Model model, Authentication authentication) {
-        boolean esAdministrador = authentication.getAuthorities().stream()
-                .anyMatch(a -> "ROLE_ADMINISTRADOR".equals(a.getAuthority()));
-        model.addAttribute("solicitudes", solicitudService.listarSolicitudes());
-        model.addAttribute("esAdministrador", esAdministrador);
-        return "solicitudes-baja";
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR','RECEPCION')")
+    public String listar(Model model,Authentication authentication,
+            @RequestParam(defaultValue="") String buscar,@RequestParam(required=false) com.ironhousegym.entity.EstadoSolicitudBaja estado,
+            @RequestParam(required=false) java.time.LocalDate desde,@RequestParam(required=false) java.time.LocalDate hasta,
+            @RequestParam(defaultValue="0") int pagina,@RequestParam(defaultValue="20") int tamano,
+            jakarta.servlet.http.HttpServletRequest request) {
+        var resultados=consultas.solicitudes(buscar,estado,desde,hasta,pagina,tamano);
+        model.addAttribute("solicitudes",resultados.getContent());model.addAttribute("buscar",buscar);
+        model.addAttribute("estado",estado);model.addAttribute("desde",desde);model.addAttribute("hasta",hasta);
+        model.addAttribute("esAdministrador",authentication.getAuthorities().stream().anyMatch(a->"ROLE_ADMINISTRADOR".equals(a.getAuthority())));
+        model.addAttribute("historicas",solicitudService.listarHistoricas());
+        PaginacionModelo.preparar(model,resultados,"/solicitudes-baja",request);return "solicitudes-baja";
     }
 
     @GetMapping("/solicitudes-baja/nueva")
@@ -52,17 +57,16 @@ public class SolicitudBajaController {
         try {
             SolicitudBaja solicitud = solicitudService.registrarSolicitud(
                     clienteId, membresiaId, motivo, authentication.getName());
-            movimientos.registrar("BAJA_SOLICITADA","Solicitud "+solicitud.getCodigo());
             redirectAttributes.addFlashAttribute(
                     "mensajeExito", "La solicitud " + solicitud.getCodigo()
                             + " se registró y quedó pendiente de aprobación.");
             return "redirect:/solicitudes-baja";
         } catch (IllegalArgumentException ex) {
-            cargarFormulario(model);
             model.addAttribute("error", ex.getMessage());
             model.addAttribute("clienteIdSeleccionado", clienteId);
             model.addAttribute("membresiaIdSeleccionada", membresiaId);
             model.addAttribute("motivoIngresado", motivo);
+            cargarFormulario(model);
             return "registrar-solicitud-baja";
         }
     }
@@ -80,21 +84,14 @@ public class SolicitudBajaController {
         }
     }
 
-    @PostMapping("/solicitudes-baja/{id}/decision")
+    @PostMapping("/solicitudes-baja/{id}/aprobar")
     @PreAuthorize("hasRole('ADMINISTRADOR')")
-    public String decidir(
-            @PathVariable Long id,
-            @RequestParam String decision,
-            Authentication authentication,
-            RedirectAttributes redirectAttributes) {
+    public String aprobar(@PathVariable Long id, Authentication authentication,
+                          RedirectAttributes redirectAttributes) {
         try {
-            SolicitudBaja solicitud = solicitudService.decidirSolicitud(
-                    id, decision, authentication.getName());
-            movimientos.registrar("BAJA_"+solicitud.getEstado().name(),"Solicitud "+solicitud.getCodigo());
-            String mensaje = solicitud.getEstado().name().equals("APROBADA")
-                    ? "Solicitud aprobada. La membresía asociada quedó dada de baja."
-                    : "Solicitud rechazada. La membresía se mantiene sin cambios.";
-            redirectAttributes.addFlashAttribute("mensajeExito", mensaje);
+            solicitudService.aprobarSolicitud(id, authentication.getName());
+            redirectAttributes.addFlashAttribute("mensajeExito",
+                    "Solicitud aprobada. La membresía asociada quedó dada de baja.");
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("mensajeError", ex.getMessage());
         }
@@ -102,7 +99,8 @@ public class SolicitudBajaController {
     }
 
     private void cargarFormulario(Model model) {
-        model.addAttribute("clientes", solicitudService.listarClientesActivos());
-        model.addAttribute("membresiasVigentes", solicitudService.listarMembresiasVigentes());
+        Long id=(Long)model.getAttribute("clienteIdSeleccionado");
+        model.addAttribute("clientes", consultas.clientesFormulario(id));
+        model.addAttribute("membresiasVigentes", solicitudService.vigentesDelCliente(id));
     }
 }

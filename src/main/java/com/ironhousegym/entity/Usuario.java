@@ -42,6 +42,22 @@ public class Usuario {
 
     private LocalDateTime bloqueadoHasta;
 
+    @Column(name = "fecha_nacimiento")
+    private java.time.LocalDate fechaNacimiento;
+
+    @Column(length = 9)
+    private String celular;
+
+    public java.time.LocalDate getFechaNacimiento() { return fechaNacimiento; }
+    public void setFechaNacimiento(java.time.LocalDate fecha) { fechaNacimiento = fecha; }
+    public String getCelular() { return celular; }
+    public void setCelular(String valor) { celular = valor; }
+
+    @Transient
+    public Integer getEdad() {
+        return com.ironhousegym.domain.DatosPersonalesCliente.edad(fechaNacimiento);
+    }
+
     public Usuario() {
     }
 

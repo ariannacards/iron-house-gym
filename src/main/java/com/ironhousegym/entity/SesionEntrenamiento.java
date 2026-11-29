@@ -3,6 +3,14 @@ import jakarta.persistence.*;
 import java.time.*;
 @Entity @Table(name="gym_sesiones")
 public class SesionEntrenamiento {
+    @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="sesion_plan_id") private SesionPlanificada sesionPlan;
+    @Column(length=36) private String tokenRegistro;
+    @Column(length=64) private String huella;
+    @Column(nullable=false) private int revision;
+    public SesionPlanificada getSesionPlan(){return sesionPlan;} public void setSesionPlan(SesionPlanificada v){sesionPlan=v;}
+    public String getTokenRegistro(){return tokenRegistro;} public void setTokenRegistro(String v){tokenRegistro=v;}
+    public String getHuella(){return huella;} public void setHuella(String v){huella=v;}
+    public int getRevision(){return revision;} public void setRevision(int v){revision=v;}
     @Id @GeneratedValue(strategy=GenerationType.IDENTITY)
     private Long id;
     @ManyToOne(fetch=FetchType.LAZY,optional=false) @JoinColumn(name="rutina_id")

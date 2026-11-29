@@ -3,7 +3,7 @@ package com.ironhousegym.dto;
 
 import com.ironhousegym.entity.TipoMembresia;
 import jakarta.validation.constraints.NotNull;
-import jakarta.validation.constraints.PastOrPresent;
+import com.ironhousegym.validation.InicioMembresiaValido;
 
 import java.time.LocalDate;
 
@@ -22,7 +22,8 @@ public class RegistroMembresiaDTO {
     public void setTipoCatalogoId(Long id){this.tipoCatalogoId=id;}
 
     @NotNull(message = "Ingresa la fecha de inicio.")
-    @PastOrPresent(message = "La fecha de inicio no puede ser futura.")
+    @InicioMembresiaValido
+    @org.springframework.format.annotation.DateTimeFormat(iso=org.springframework.format.annotation.DateTimeFormat.ISO.DATE)
     private LocalDate fechaInicio;
 
     public Long getClienteId() {

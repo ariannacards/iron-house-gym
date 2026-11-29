@@ -4,8 +4,6 @@ import com.ironhousegym.dto.RegistroUsuarioDTO;
 import com.ironhousegym.entity.Rol;
 import com.ironhousegym.entity.Usuario;
 import com.ironhousegym.repository.UsuarioRepository;
-import com.ironhousegym.service.UsuarioAdminService;
-import com.ironhousegym.service.UsuarioService;
 import jakarta.validation.Valid;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Controller;
@@ -25,18 +23,14 @@ import java.util.stream.Collectors;
 
 @Controller
 public class UsuarioController {
+    private final com.ironhousegym.service.ConsultaListadosService consultas;
     private final UsuarioRepository usuarioRepository;
-    private final com.ironhousegym.service.MovimientoService movimientos;
-    private final UsuarioService usuarioService;
-    private final UsuarioAdminService usuarioAdminService;
+    private final com.ironhousegym.service.GestionPersonalService personal;
 
-    public UsuarioController(UsuarioRepository usuarioRepository,
-                             UsuarioService usuarioService,
-                             UsuarioAdminService usuarioAdminService, com.ironhousegym.service.MovimientoService movimientos) {
-        this.movimientos = movimientos;
+    public UsuarioController(UsuarioRepository usuarioRepository, com.ironhousegym.service.GestionPersonalService personal, com.ironhousegym.service.ConsultaListadosService consultas) {
+        this.consultas=consultas;
         this.usuarioRepository = usuarioRepository;
-        this.usuarioService = usuarioService;
-        this.usuarioAdminService = usuarioAdminService;
+        this.personal = personal;
     }
 
     @ModelAttribute("roles")
@@ -45,47 +39,18 @@ public class UsuarioController {
     }
 
     @GetMapping("/usuarios")
-    public String listarUsuarios(@RequestParam(required = false) String buscar,
-                                 @RequestParam(required = false) String rolFiltro,
-                                 @RequestParam(required = false) String estadoFiltro,
-                                 @RequestParam(required = false) String aviso,
-                                 Model model,
-                                 Authentication authentication) {
-        List<Usuario> usuarios = usuarioRepository.findAll().stream()
-                .sorted(Comparator.comparing(Usuario::getId))
-                .collect(Collectors.toList());
-
-        if (buscar != null && !buscar.isBlank()) {
-            String criterio = buscar.trim().toLowerCase(Locale.ROOT);
-            usuarios = usuarios.stream().filter(u ->
-                    (u.getNombre() != null && u.getNombre().toLowerCase(Locale.ROOT).contains(criterio))
-                    || (u.getCorreo() != null && u.getCorreo().toLowerCase(Locale.ROOT).contains(criterio))
-                    || (u.getCodigo() != null && u.getCodigo().toLowerCase(Locale.ROOT).contains(criterio)))
-                    .collect(Collectors.toList());
-        }
-        if (rolFiltro != null && !rolFiltro.isBlank() && !"TODOS".equalsIgnoreCase(rolFiltro)) {
-            try {
-                Rol rol = Rol.valueOf(rolFiltro.trim().toUpperCase(Locale.ROOT));
-                usuarios = usuarios.stream().filter(u -> u.getRol() == rol).collect(Collectors.toList());
-            } catch (IllegalArgumentException ignored) {
-                rolFiltro = "TODOS";
-            }
-        }
-        if ("ACTIVO".equalsIgnoreCase(estadoFiltro)) {
-            usuarios = usuarios.stream().filter(Usuario::isActivo).collect(Collectors.toList());
-        } else if ("INACTIVO".equalsIgnoreCase(estadoFiltro)) {
-            usuarios = usuarios.stream().filter(u -> !u.isActivo()).collect(Collectors.toList());
-        }
-
-        model.addAttribute("usuarios", usuarios);
-        model.addAttribute("buscar", buscar == null ? "" : buscar);
-        model.addAttribute("rolFiltro", rolFiltro == null || rolFiltro.isBlank() ? "TODOS" : rolFiltro);
-        model.addAttribute("estadoFiltro", estadoFiltro == null || estadoFiltro.isBlank() ? "TODOS" : estadoFiltro);
-        model.addAttribute("todosRoles", Rol.values());
-        model.addAttribute("usuarioActual", authentication == null ? "" : authentication.getName());
-        model.addAttribute("nombreAdministrador", nombreAutenticado(authentication));
-        model.addAttribute("mensajeToast", mensajeDesdeAviso(aviso));
-        return "usuarios";
+    public String listarUsuarios(@RequestParam(required=false) String buscar,
+            @RequestParam(required=false) String rolFiltro,@RequestParam(required=false) String estadoFiltro,
+            @RequestParam(required=false) String aviso,@RequestParam(defaultValue="0") int pagina,
+            @RequestParam(defaultValue="20") int tamano,Model model,Authentication authentication,
+            jakarta.servlet.http.HttpServletRequest request) {
+        var resultados=consultas.usuarios(buscar,rolFiltro,estadoFiltro,pagina,tamano);
+        model.addAttribute("usuarios",resultados.getContent());
+        model.addAttribute("buscar",buscar==null?"":buscar);model.addAttribute("rolFiltro",rolFiltro==null?"TODOS":rolFiltro);
+        model.addAttribute("estadoFiltro",estadoFiltro==null?"TODOS":estadoFiltro);model.addAttribute("todosRoles",Rol.values());
+        model.addAttribute("usuarioActual",authentication==null?"":authentication.getName());
+        model.addAttribute("nombreAdministrador",nombreAutenticado(authentication));model.addAttribute("mensajeToast",mensajeDesdeAviso(aviso));
+        PaginacionModelo.preparar(model,resultados,"/usuarios",request);return "usuarios";
     }
 
     @GetMapping("/usuarios/nuevo")
@@ -106,8 +71,7 @@ public class UsuarioController {
             return "registrar-usuario";
         }
         try {
-            String temporal = usuarioService.registrarUsuario(datos);
-            movimientos.registrar("USUARIO_CREADO","Cuenta de "+datos.getRol());
+            String temporal = personal.registrar(datos, authentication.getName());
             redirectAttributes.addFlashAttribute("correoTemporal", datos.getCorreo().trim());
             redirectAttributes.addFlashAttribute("contrasenaTemporal", temporal);
             redirectAttributes.addFlashAttribute("origenCredenciales", "registrado");
@@ -141,6 +105,8 @@ public class UsuarioController {
             redirectAttributes.addFlashAttribute("error", "No se encontró el usuario seleccionado.");
             return "redirect:/usuarios";
         }
+        if(usuario.getRol()!=Rol.RECEPCION&&usuario.getRol()!=Rol.ENTRENADOR)
+            throw new org.springframework.security.access.AccessDeniedException("Esta cuenta no pertenece al personal modificable desde este formulario.");
         model.addAttribute("usuarioEditar", usuario);
         model.addAttribute("nombreAdministrador", nombreAutenticado(authentication));
         model.addAttribute("usuarioActual", authentication == null ? "" : authentication.getName());
@@ -151,10 +117,9 @@ public class UsuarioController {
     public String actualizarUsuario(@PathVariable Long id,
                                     @RequestParam String nombre,
                                     @RequestParam String correo,
-                                    RedirectAttributes redirectAttributes) {
+                                    RedirectAttributes redirectAttributes, Authentication authentication) {
         try {
-            usuarioAdminService.actualizarDatos(id, nombre, correo);
-            movimientos.registrar("USUARIO_EDITADO","Usuario #"+id);
+            personal.actualizar(id, nombre, correo, authentication.getName());
             redirectAttributes.addAttribute("aviso", "editado");
             return "redirect:/usuarios";
         } catch (IllegalArgumentException ex) {
@@ -169,8 +134,7 @@ public class UsuarioController {
                                 Authentication authentication,
                                 RedirectAttributes redirectAttributes) {
         try {
-            usuarioAdminService.cambiarEstado(id, activo, authentication == null ? null : authentication.getName());
-            movimientos.registrar(activo?"USUARIO_ACTIVADO":"USUARIO_DESACTIVADO","Usuario #"+id);
+            personal.cambiarEstado(id, activo, authentication.getName());
             redirectAttributes.addAttribute("aviso", activo ? "activado" : "desactivado");
         } catch (IllegalArgumentException ex) {
             redirectAttributes.addFlashAttribute("error", ex.getMessage());
@@ -179,15 +143,14 @@ public class UsuarioController {
     }
 
     @PostMapping("/usuarios/{id}/restablecer")
-    public String restablecerContrasena(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String restablecerContrasena(@PathVariable Long id, RedirectAttributes redirectAttributes, Authentication authentication) {
         Usuario usuario = usuarioRepository.findById(id).orElse(null);
         if (usuario == null) {
             redirectAttributes.addFlashAttribute("error", "No se encontró el usuario seleccionado.");
             return "redirect:/usuarios";
         }
         try {
-            String temporal = usuarioAdminService.restablecerContrasenaTemporal(id);
-            movimientos.registrar("ACCESO_RESTABLECIDO","Usuario #"+id);
+            String temporal = personal.restablecer(id, authentication.getName());
             redirectAttributes.addFlashAttribute("correoTemporal", usuario.getCorreo());
             redirectAttributes.addFlashAttribute("contrasenaTemporal", temporal);
             redirectAttributes.addFlashAttribute("origenCredenciales", "restablecido");

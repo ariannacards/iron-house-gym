@@ -63,7 +63,7 @@
   }
   if (esConfirmacion(campo)) {
    const nueva = claveNueva(campo);
-   if (nueva && valor !== nueva.value) return 'La confirmación no coincide con la nueva contraseña.';
+   if (nueva && (nueva.dataset.politicaPassword ? valor.normalize('NFC') !== nueva.value.normalize('NFC') : valor !== nueva.value)) return 'La confirmación no coincide con la nueva contraseña.';
   }
   if (campo.minLength > 0 && valor.length < campo.minLength) return (esClave(campo) ? 'La contraseña' : 'El campo «' + nombre + '»') + ' debe tener al menos ' + campo.minLength + ' caracteres.';
   if (campo.maxLength > 0 && valor.length > campo.maxLength) return (esClave(campo) ? 'La contraseña' : 'El campo «' + nombre + '»') + ' no puede superar los ' + campo.maxLength + ' caracteres.';

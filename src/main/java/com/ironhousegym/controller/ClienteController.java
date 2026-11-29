@@ -28,6 +28,7 @@ import java.util.Locale;
 
 @Controller
 public class ClienteController {
+    private final com.ironhousegym.service.ConsultaListadosService consultas;
 
     private final UsuarioRepository usuarioRepository;
     private final com.ironhousegym.service.MovimientoService movimientos;
@@ -37,7 +38,8 @@ public class ClienteController {
     public ClienteController(
             UsuarioRepository usuarioRepository,
             MembresiaService membresiaService,
-            RegistroClienteCompletoService registroClienteService, com.ironhousegym.service.MovimientoService movimientos) {
+            RegistroClienteCompletoService registroClienteService, com.ironhousegym.service.MovimientoService movimientos, com.ironhousegym.service.ConsultaListadosService consultas) {
+        this.consultas=consultas;
         this.movimientos = movimientos;
         this.usuarioRepository = usuarioRepository;
         this.membresiaService = membresiaService;
@@ -45,33 +47,21 @@ public class ClienteController {
     }
 
     @GetMapping("/clientes")
-    @PreAuthorize("hasAnyRole('ADMINISTRADOR', 'RECEPCION')")
-    public String listarClientes(
-            @RequestParam(required = false) String buscar,
-            Model model) {
-        String termino = buscar == null ? "" : buscar.trim().toLowerCase(Locale.ROOT);
-        List<Usuario> clientes = usuarioRepository.findAll().stream()
-                .filter(usuario -> usuario.getRol() == Rol.CLIENTE)
-                .filter(usuario -> termino.isBlank()
-                        || contiene(usuario.getNombre(), termino)
-                        || contiene(usuario.getCorreo(), termino)
-                        || contiene(usuario.getDocumento(), termino)
-                        || contiene(usuario.getCodigo(), termino))
-                .sorted(Comparator.comparing(Usuario::getNombre,
-                        String.CASE_INSENSITIVE_ORDER))
-                .toList();
-
-        model.addAttribute("clientes", clientes);
-        model.addAttribute("buscar", buscar == null ? "" : buscar);
-        model.addAttribute("cantidadClientes", clientes.size());
-        return "clientes";
+    @PreAuthorize("hasAnyRole('ADMINISTRADOR','RECEPCION')")
+    public String listarClientes(@RequestParam(required=false) String buscar,
+            @RequestParam(required=false) String estadoFiltro,@RequestParam(defaultValue="0") int pagina,
+            @RequestParam(defaultValue="20") int tamano,Model model,jakarta.servlet.http.HttpServletRequest request) {
+        var resultados=consultas.clientes(buscar,estadoFiltro,pagina,tamano);
+        model.addAttribute("clientes",resultados.getContent());model.addAttribute("buscar",buscar==null?"":buscar);
+        model.addAttribute("estadoFiltro",estadoFiltro==null?"TODOS":estadoFiltro);model.addAttribute("cantidadClientes",resultados.getTotalElements());
+        PaginacionModelo.preparar(model,resultados,"/clientes",request);return "clientes";
     }
 
     @GetMapping("/clientes/nuevo")
     @PreAuthorize("hasRole('RECEPCION')")
     public String mostrarFormulario(Model model) {
         RegistroClienteWizardDTO dto = new RegistroClienteWizardDTO();
-        dto.setFechaInicio(LocalDate.now());
+        dto.setFechaInicio(com.ironhousegym.domain.FechaInicioMembresia.hoy());
         model.addAttribute("registroCliente", dto);
         model.addAttribute("pasoInicial", 1);
         prepararCatalogos(model);
@@ -84,8 +74,15 @@ public class ClienteController {
             @Valid @ModelAttribute("registroCliente") RegistroClienteWizardDTO datos,
             BindingResult resultado,
             Model model,
-            RedirectAttributes redirectAttributes) {
+            RedirectAttributes redirectAttributes, org.springframework.security.core.Authentication auth) {
 
+        if (resultado.hasFieldErrors("nombre") || resultado.hasFieldErrors("documento")
+                || resultado.hasFieldErrors("correo") || resultado.hasFieldErrors("fechaNacimiento")
+                || resultado.hasFieldErrors("celular")) {
+            prepararCatalogos(model);
+            model.addAttribute("pasoInicial", 1);
+            return "registrar-cliente";
+        }
         if (resultado.hasErrors()) {
             prepararCatalogos(model);
             model.addAttribute("pasoInicial", determinarPaso(resultado));
@@ -93,11 +90,13 @@ public class ClienteController {
         }
 
         try {
-            RegistroClienteCompletoResultado registro = registroClienteService.registrar(datos);
-            movimientos.registrar("CLIENTE_REGISTRADO","Cliente "+registro.clienteCodigo()+", membresía "+registro.membresiaCodigo());
+            RegistroClienteCompletoResultado registro = registroClienteService.registrar(datos,auth.getName());
             redirectAttributes.addFlashAttribute("clienteCodigo", registro.clienteCodigo());
             redirectAttributes.addFlashAttribute("clienteNombre", registro.clienteNombre());
             redirectAttributes.addFlashAttribute("clienteCorreo", registro.clienteCorreo());
+            redirectAttributes.addFlashAttribute("clienteNacimiento", datos.getFechaNacimiento());
+            redirectAttributes.addFlashAttribute("clienteEdad", com.ironhousegym.domain.DatosPersonalesCliente.edad(datos.getFechaNacimiento()));
+            redirectAttributes.addFlashAttribute("clienteCelular", datos.getCelular());
             redirectAttributes.addFlashAttribute("membresiaCodigo", registro.membresiaCodigo());
             redirectAttributes.addFlashAttribute("membresiaTipo", registro.membresiaTipo());
             redirectAttributes.addFlashAttribute("fechaVencimiento",
@@ -114,15 +113,11 @@ public class ClienteController {
 
     @GetMapping("/clientes/confirmacion")
     @PreAuthorize("hasRole('RECEPCION')")
-    public String confirmarRegistro(
-            @ModelAttribute("clienteCodigo") String clienteCodigo,
-            @ModelAttribute("clienteCorreo") String clienteCorreo,
-            @ModelAttribute("contrasenaTemporal") String contrasenaTemporal) {
-        if (clienteCodigo == null || clienteCodigo.isBlank()
-                || clienteCorreo == null || clienteCorreo.isBlank()
-                || contrasenaTemporal == null || contrasenaTemporal.isBlank()) {
-            return "redirect:/clientes";
-        }
+    public String confirmarRegistro(jakarta.servlet.http.HttpServletRequest request,
+                                   jakarta.servlet.http.HttpServletResponse response) {
+        var flash=org.springframework.web.servlet.support.RequestContextUtils.getInputFlashMap(request);
+        response.setHeader("Cache-Control","no-store");
+        if(flash==null || !flash.containsKey("clienteCodigo") || !flash.containsKey("contrasenaTemporal"))return "redirect:/clientes";
         return "confirmacion-cliente";
     }
 
@@ -130,7 +125,7 @@ public class ClienteController {
         model.addAttribute("entrenadores", membresiaService.listarEntrenadores());
         model.addAttribute("tiposCatalogo", membresiaService.listarTiposActivos());
         model.addAttribute("tiposMembresia", Arrays.asList(TipoMembresia.values()));
-        model.addAttribute("fechaHoy", LocalDate.now().toString());
+        model.addAttribute("fechaHoy", com.ironhousegym.domain.FechaInicioMembresia.hoy().toString());
     }
 
     private int determinarPaso(BindingResult resultado) {

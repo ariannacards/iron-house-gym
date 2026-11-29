@@ -34,8 +34,8 @@ class UsuarioServiceTest {
     private Usuario crearUsuario() {
         Usuario usuario = new Usuario();
         usuario.setCodigo("USR-001");
-        usuario.setNombre("Arianna");
-        usuario.setCorreo("arianna@ironhousegym.com");
+        usuario.setNombre("Persona Fixture");
+        usuario.setCorreo("persona.fixture@example.test");
         usuario.setPassword("hash-temporal");
         usuario.setDebeCambiarPassword(true);
         usuario.setIntentosFallidos(2);
@@ -62,7 +62,7 @@ class UsuarioServiceTest {
         Usuario usuario = crearUsuario();
 
         when(usuarioRepository.findByCorreo(
-                "arianna@ironhousegym.com"))
+                "persona.fixture@example.test"))
                 .thenReturn(Optional.of(usuario));
 
         when(passwordEncoder.matches(
@@ -84,7 +84,7 @@ class UsuarioServiceTest {
 
         // ACT: ejecutar la operación
         usuarioService.cambiarPassword(
-                "arianna@ironhousegym.com", datos
+                "persona.fixture@example.test", datos
         );
 
         // ASSERT: comprobar cada resultado
@@ -102,7 +102,7 @@ class UsuarioServiceTest {
         Usuario usuario = crearUsuario();
 
         when(usuarioRepository.findByCorreo(
-                "arianna@ironhousegym.com"))
+                "persona.fixture@example.test"))
                 .thenReturn(Optional.of(usuario));
 
         when(passwordEncoder.matches(
@@ -119,7 +119,7 @@ class UsuarioServiceTest {
         IllegalArgumentException error = assertThrows(
                 IllegalArgumentException.class,
                 () -> usuarioService.cambiarPassword(
-                        "arianna@ironhousegym.com", datos)
+                        "persona.fixture@example.test", datos)
         );
 
         assertEquals(
@@ -136,7 +136,7 @@ class UsuarioServiceTest {
         Usuario usuario = crearUsuario();
 
         when(usuarioRepository.findByCorreo(
-                "arianna@ironhousegym.com"))
+                "persona.fixture@example.test"))
                 .thenReturn(Optional.of(usuario));
 
         when(passwordEncoder.matches(
@@ -153,7 +153,7 @@ class UsuarioServiceTest {
         IllegalArgumentException error = assertThrows(
                 IllegalArgumentException.class,
                 () -> usuarioService.cambiarPassword(
-                        "arianna@ironhousegym.com", datos)
+                        "persona.fixture@example.test", datos)
         );
 
         assertEquals(
@@ -170,24 +170,24 @@ class UsuarioServiceTest {
         Usuario usuario = crearUsuario();
 
         when(usuarioRepository.findByCorreo(
-                "arianna@ironhousegym.com"))
+                "persona.fixture@example.test"))
                 .thenReturn(Optional.of(usuario));
 
         when(passwordEncoder.matches(
-                "Temporal123!", "hash-temporal"))
+                "TemporalDeNube!7", "hash-temporal"))
                 .thenReturn(true);
 
         CambiarPasswordDTO datos = crearDatos(
-                "Temporal123!",
-                "Temporal123!",
-                "Temporal123!"
+                "TemporalDeNube!7",
+                "TemporalDeNube!7",
+                "TemporalDeNube!7"
         );
 
         // ACT y ASSERT
         IllegalArgumentException error = assertThrows(
                 IllegalArgumentException.class,
                 () -> usuarioService.cambiarPassword(
-                        "arianna@ironhousegym.com", datos)
+                        "persona.fixture@example.test", datos)
         );
 
         assertEquals(
@@ -202,7 +202,7 @@ class UsuarioServiceTest {
     void CP05_rechazarUsuarioInexistente() {
         // ARRANGE
         when(usuarioRepository.findByCorreo(
-                "arianna@ironhousegym.com"))
+                "persona.fixture@example.test"))
                 .thenReturn(Optional.empty());
 
         CambiarPasswordDTO datos = crearDatos(
@@ -215,7 +215,7 @@ class UsuarioServiceTest {
         IllegalArgumentException error = assertThrows(
                 IllegalArgumentException.class,
                 () -> usuarioService.cambiarPassword(
-                        "arianna@ironhousegym.com", datos)
+                        "persona.fixture@example.test", datos)
         );
 
         assertEquals(

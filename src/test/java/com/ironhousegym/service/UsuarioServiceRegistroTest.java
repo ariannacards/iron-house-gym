@@ -52,6 +52,7 @@ class UsuarioServiceRegistroTest {
         when(usuarioRepository.existsByCorreo(correo))
                 .thenReturn(false);
 
+        when(usuarioRepository.siguienteNumeroCodigo()).thenReturn(1L);
         when(usuarioRepository.existsByCodigo("USR-001"))
                 .thenReturn(false);
 
@@ -77,7 +78,7 @@ class UsuarioServiceRegistroTest {
 
         Usuario guardado = captor.getValue();
 
-        assertEquals(14, passwordTemporal.length());
+        assertEquals(20, passwordTemporal.length());
         assertEquals("Ana Torres", guardado.getNombre());
         assertEquals(correo, guardado.getCorreo());
         assertEquals(Rol.RECEPCION, guardado.getRol());

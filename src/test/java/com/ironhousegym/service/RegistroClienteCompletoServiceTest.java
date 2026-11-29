@@ -29,6 +29,7 @@ class RegistroClienteCompletoServiceTest {
     @Mock private UsuarioService usuarioService;
     @Mock private MembresiaService membresiaService;
     @Mock private UsuarioRepository usuarioRepository;
+    @Mock private MovimientoService movimientos;
 
     @InjectMocks private RegistroClienteCompletoService service;
 
@@ -43,7 +44,7 @@ class RegistroClienteCompletoServiceTest {
         datos.setDocumento("12345678");
         datos.setCorreo("Mariana@correo.com");
         datos.setTipo(TipoMembresia.MENSUAL);
-        datos.setFechaInicio(LocalDate.now());
+        datos.setFechaInicio(LocalDate.now());datos.setFechaNacimiento(LocalDate.of(2000,1,15));datos.setCelular("987654321");
         datos.setEntrenadorId(2L);
         datos.setContrasenaTemporal("Abcdef123!XYZ");
 
@@ -75,8 +76,8 @@ class RegistroClienteCompletoServiceTest {
     }
 
     @Test
-    void registraCuentaYMembresiaConLaMismaContrasenaTemporal() {
-        when(usuarioService.registrarCliente(any(RegistroUsuarioDTO.class), eq("Abcdef123!XYZ")))
+    void registraCuentaYMembresiaConTemporalGeneradaServidor() {
+        when(usuarioService.registrarCliente(any(RegistroUsuarioDTO.class)))
                 .thenReturn("Abcdef123!XYZ");
         when(usuarioRepository.findByCorreo("mariana@correo.com"))
                 .thenReturn(Optional.of(cliente));
@@ -84,7 +85,9 @@ class RegistroClienteCompletoServiceTest {
                 1L, 2L, TipoMembresia.MENSUAL, datos.getFechaInicio()))
                 .thenReturn(membresia);
 
-        RegistroClienteCompletoResultado resultado = service.registrar(datos);
+        var recepcion=new Usuario();recepcion.setRol(Rol.RECEPCION);recepcion.setCorreo("recepcion@ejemplo.test");
+        when(usuarioRepository.findByCorreo(recepcion.getCorreo())).thenReturn(Optional.of(recepcion));
+        RegistroClienteCompletoResultado resultado = service.registrar(datos,recepcion.getCorreo());
 
         assertEquals("USR-001", resultado.clienteCodigo());
         assertEquals("Mariana López", resultado.clienteNombre());
@@ -93,7 +96,7 @@ class RegistroClienteCompletoServiceTest {
         assertEquals("Abcdef123!XYZ", resultado.contrasenaTemporal());
 
         ArgumentCaptor<RegistroUsuarioDTO> captor = ArgumentCaptor.forClass(RegistroUsuarioDTO.class);
-        verify(usuarioService).registrarCliente(captor.capture(), eq("Abcdef123!XYZ"));
+        verify(usuarioService).registrarCliente(captor.capture());
         assertEquals(Rol.CLIENTE, captor.getValue().getRol());
         assertEquals("12345678", captor.getValue().getDocumento());
         verify(membresiaService).registrarMembresia(

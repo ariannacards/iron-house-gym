@@ -5,6 +5,8 @@ import java.time.LocalDate;
 
 @Entity
 @Table(name = "solicitudes_baja")
+// Los registros legados se conservan en SQL y se leen por una consulta histórica sin escritura.
+@org.hibernate.annotations.SQLRestriction("estado in ('PENDIENTE', 'APROBADA')")
 public class SolicitudBaja {
 
     @Id

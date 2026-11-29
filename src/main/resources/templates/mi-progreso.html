@@ -1,0 +1,72 @@
+<!DOCTYPE html><html lang="es" xmlns:th="http://www.thymeleaf.org" xmlns:sec="http://www.thymeleaf.org/extras/spring-security"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Resumen y progreso | Iron House Gym</title><link rel="stylesheet" th:href="@{/css/inicio.css}"><link rel="stylesheet" th:href="@{/css/modulos.css}"><link rel="stylesheet" th:href="@{/css/interfaz.css}"><script th:src="@{/js/interfaz.js}" defer></script><link rel="stylesheet" th:href="@{/css/navegacion.css}"><script th:src="@{/js/navegacion.js}" defer></script><link rel="stylesheet" th:href="@{/css/inicio-paneles.css}"><link rel="stylesheet" th:href="@{/css/consulta.css}"><link rel="stylesheet" th:href="@{/css/experiencia-entrenamiento.css}"><script th:src="@{/js/consulta.js}" defer></script><link rel="stylesheet" th:href="@{/css/ui-final.css}"><script th:src="@{/js/ui-final.js}" defer></script></head><body>
+<div class="layout">
+ <aside th:replace="~{fragments/modulos :: sidebar(${entrenador ? 'seguimiento' : 'progreso'})}"></aside>
+ <main class="main">
+  <header th:replace="~{fragments/modulos :: cabecera('RESUMEN Y PROGRESO')}"></header>
+  <section class="content experience-page">
+   <div th:replace="~{fragments/modulos :: mensajes}"></div>
+   <div class="mod-head ihg-page-heading"><div class="ihg-heading-copy"><p class="eyebrow">ENTRENAMIENTO</p><h1>Resumen y progreso</h1></div><a class="ihg-page-back" th:href="${entrenador} ? @{/seguimiento} : @{/}"><span aria-hidden="true">←</span><span>Volver</span></a></div>
+   <section class="mod-panel">
+    <form method="get" class="experience-toolbar">
+     <label class="field" for="desde">Desde<input id="desde" type="date" name="desde" th:value="${desde}" required></label>
+     <label class="field" for="hasta">Hasta<input id="hasta" type="date" name="hasta" th:value="${hasta}" required></label>
+     <button class="mod-btn" type="submit">Buscar</button><a class="text-link" href="?">Limpiar filtros</a>
+    </form>
+   </section>
+   <section class="mod-panel" th:if="${resumen != null}">
+    <h2 th:text="|Del ${#temporals.format(resumen.desde,'dd/MM/yyyy')} al ${#temporals.format(resumen.hasta,'dd/MM/yyyy')}|">Periodo seleccionado</h2>
+    <p class="mod-note">Solo entrenamientos confirmados.</p>
+    <dl class="data-grid summary-metrics">
+     <div><dt>Entrenamientos</dt><dd><strong th:text="${resumen.sesiones}">0</strong><span th:text="${resumen.sesiones == 1 ? ' sesión' : ' sesiones'}"></span></dd></div>
+     <div><dt>Ejercicios</dt><dd><strong th:text="${resumen.ejercicios}">0</strong><span th:text="${resumen.ejercicios == 1 ? ' distinto' : ' distintos'}"></span></dd></div>
+     <div><dt>Series</dt><dd><strong th:text="${resumen.series}">0</strong><span th:text="${resumen.series == 1 ? ' serie' : ' series'}"></span></dd></div>
+     <div><dt>Repeticiones</dt><dd><strong th:text="${resumen.repeticiones}">0</strong><span th:text="${resumen.repeticiones == 1 ? ' repetición' : ' repeticiones'}"></span></dd></div>
+    </dl>
+   </section>
+   <section class="mod-panel" th:if="${resumen != null}">
+    <h2>Entrenamientos del periodo</h2>
+    <details th:if="${entrenamientosPeriodo != null and #lists.size(entrenamientosPeriodo) > 1}"><summary>Ver los otros entrenamientos del periodo</summary><ul class="training-dates"><li th:each="t : ${entrenamientosPeriodo}" th:if="${ultimoEntrenamiento == null or t.id != ultimoEntrenamiento.id}"><a th:href="${entrenador} ? @{/seguimiento/{id}(id=${t.id},volver=${retornoConsulta})} : @{/mi-historial/{id}(id=${t.id},volver=${retornoConsulta})}"><time th:text="${#temporals.format(t.fecha,'dd/MM/yyyy')}"></time> · <span th:text="${t.rutina}"></span> · <span th:if="${t.sesionPlanificada != null}" th:text="${t.sesionPlanificada}"></span> <span th:text="|Registro #${t.id}|"></span></a></li></ul></details>
+    <div class="last-training" th:if="${ultimoEntrenamiento != null}"><h3>Último entrenamiento confirmado</h3><p><strong th:text="${#temporals.format(ultimoEntrenamiento.fecha,'dd/MM/yyyy')}"></strong> · <span th:text="${ultimoEntrenamiento.rutina}"></span> · <span th:if="${ultimoEntrenamiento.sesionPlanificada != null}" th:text="${ultimoEntrenamiento.sesionPlanificada}"></span> <span th:text="|Registro #${ultimoEntrenamiento.id}|"></span></p><a class="text-link" th:href="${entrenador} ? @{/seguimiento/{id}(id=${ultimoEntrenamiento.id},volver=${retornoConsulta})} : @{/mi-historial/{id}(id=${ultimoEntrenamiento.id},volver=${retornoConsulta})}">Ver entrenamiento</a></div>
+    <p class="experience-empty" th:if="${ultimoEntrenamiento == null}">Sin entrenamientos confirmados en este periodo.</p>
+   </section>
+   <section class="mod-panel" th:if="${resumen != null}">
+    <h2>Comparación por ejercicio</h2>
+    <p class="experience-empty" th:if="${#lists.isEmpty(resumen.comparaciones)}">Registra el mismo ejercicio en dos fechas distintas para compararlo.</p>
+    <p class="mod-note" th:if="${not #lists.isEmpty(resumen.comparaciones)}">Primera y última fecha del periodo. El peso es el mayor registrado ese día.</p>
+    <section class="summary-comparison" th:each="c : ${resumen.comparaciones}" th:attr="data-comparison-exercise=${c.ejercicioId}">
+     <h3 th:text="${c.ejercicio}">Ejercicio</h3>
+     <div class="comparison-change" aria-label="Variación entre las dos fechas">
+      <p><strong>Series: </strong><span th:text="${c.inicial.series}"></span> a <span th:text="${c.ultimo.series}"></span><br><span th:attr="data-change-inicial=${c.inicial.series},data-change-ultimo=${c.ultimo.series},data-change-unidad='series'"></span></p>
+      <p><strong>Repeticiones: </strong><span th:text="${c.inicial.repeticiones}"></span> a <span th:text="${c.ultimo.repeticiones}"></span><br><span th:attr="data-change-inicial=${c.inicial.repeticiones},data-change-ultimo=${c.ultimo.repeticiones},data-change-unidad='repeticiones'"></span></p>
+      <p th:if="${c.inicial.pesoMaximo != null and c.ultimo.pesoMaximo != null}"><strong>Peso máximo: </strong><span th:text="${c.inicial.pesoMaximo == null ? 'Sin registro' : c.inicial.pesoMaximo.stripTrailingZeros().toPlainString()}"></span> a <span th:text="${c.ultimo.pesoMaximo == null ? 'Sin registro' : c.ultimo.pesoMaximo.stripTrailingZeros().toPlainString()}"></span> kg<br><span th:attr="data-change-inicial=${c.inicial.pesoMaximo},data-change-ultimo=${c.ultimo.pesoMaximo},data-change-unidad='kg'"></span></p>
+     </div>
+     <div th:if="${c.inicial.pesoMaximo != null and c.ultimo.pesoMaximo != null}">
+      <div class="comparison-measures" data-medidas-peso th:attr="data-peso-inicial=${c.inicial.pesoMaximo},data-peso-ultimo=${c.ultimo.pesoMaximo}" th:with="maximo=${c.inicial.pesoMaximo > c.ultimo.pesoMaximo ? (c.inicial.pesoMaximo > 0 ? c.inicial.pesoMaximo : 1) : (c.ultimo.pesoMaximo > 0 ? c.ultimo.pesoMaximo : 1)}">
+       <div><label th:for="|peso-inicial-${c.ejercicioId}|" th:text="${#temporals.format(c.inicial.fecha,'dd/MM/yyyy')}"></label><meter th:id="|peso-inicial-${c.ejercicioId}|" min="0" th:max="${maximo}" th:value="${c.inicial.pesoMaximo}"></meter><small th:text="|${c.inicial.pesoMaximo.stripTrailingZeros().toPlainString()} kg|"></small></div>
+       <div><label th:for="|peso-final-${c.ejercicioId}|" th:text="${#temporals.format(c.ultimo.fecha,'dd/MM/yyyy')}"></label><meter th:id="|peso-final-${c.ejercicioId}|" min="0" th:max="${maximo}" th:value="${c.ultimo.pesoMaximo}"></meter><small th:text="|${c.ultimo.pesoMaximo.stripTrailingZeros().toPlainString()} kg|"></small></div>
+      </div>
+     </div>
+     <div class="tabla-scroll"><table class="mod-tabla">
+      <caption class="sr-only" th:text="|Registros de ${c.ejercicio} en la primera y última fecha del periodo|"></caption>
+      <thead><tr><th scope="col">Fecha</th><th scope="col">Series</th><th scope="col">Repeticiones totales</th><th scope="col">Peso máximo (kg)</th></tr></thead>
+      <tbody>
+       <tr><th scope="row" th:text="${#temporals.format(c.inicial.fecha,'dd/MM/yyyy')}"></th><td th:text="${c.inicial.series}"></td><td th:text="${c.inicial.repeticiones}"></td><td th:text="${c.inicial.pesoMaximo == null ? 'Sin registro' : c.inicial.pesoMaximo.stripTrailingZeros().toPlainString()}"></td></tr>
+       <tr><th scope="row" th:text="${#temporals.format(c.ultimo.fecha,'dd/MM/yyyy')}"></th><td th:text="${c.ultimo.series}"></td><td th:text="${c.ultimo.repeticiones}"></td><td th:text="${c.ultimo.pesoMaximo == null ? 'Sin registro' : c.ultimo.pesoMaximo.stripTrailingZeros().toPlainString()}"></td></tr>
+      </tbody>
+     </table></div>
+    </section>
+    <details class="experience-help summary-calculation">
+     <summary>Ver detalle y cálculo</summary>
+     <p>Se suman las series y repeticiones reales de entrenamientos confirmados. Las comparaciones usan el mismo ejercicio registrado en fechas distintas; no indican una mejora física.</p>
+     <p>El peso es el máximo informado por ejercicio y fecha, no una carga total. «Sin registro» no equivale a cero. Los registros antiguos de texto libre no aportan series o pesos que no se hayan guardado.</p>
+     <div class="tabla-scroll" tabindex="0" role="region" aria-label="Detalle del cálculo por ejercicio y fecha"><table class="mod-tabla">
+      <caption class="sr-only">Resultados registrados por ejercicio y fecha</caption>
+      <thead><tr><th scope="col">Fecha</th><th scope="col">Ejercicio</th><th scope="col">Series</th><th scope="col">Repeticiones totales</th><th scope="col">Peso máximo (kg)</th></tr></thead>
+      <tbody><tr th:each="p : ${resumen.puntos}"><td th:text="${#temporals.format(p.fecha,'dd/MM/yyyy')}"></td><td th:text="${p.ejercicio}"></td><td th:text="${p.series}"></td><td th:text="${p.repeticiones}"></td><td th:text="${p.pesoMaximo == null ? 'Sin registro' : p.pesoMaximo.stripTrailingZeros().toPlainString()}"></td></tr><tr th:if="${#lists.isEmpty(resumen.puntos)}"><td colspan="5" class="mod-vacio">Sin resultados por ejercicio en este periodo.</td></tr></tbody>
+     </table></div>
+    </details>
+   </section>
+  </section>
+ </main>
+</div>
+</body></html>
