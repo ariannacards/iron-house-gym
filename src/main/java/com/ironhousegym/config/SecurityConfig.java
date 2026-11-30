@@ -14,6 +14,7 @@ import org.springframework.security.config.annotation.method.configuration.Enabl
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
+import org.springframework.security.config.Customizer;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
@@ -133,7 +134,9 @@ public class SecurityConfig {
                         com.ironhousegym.service.PausaLoginService pausas, org.springframework.core.env.Environment entorno)
                         throws Exception {
 
-                if (entorno.acceptsProfiles(org.springframework.core.env.Profiles.of("produccion"))) http.requiresChannel(channel -> channel.anyRequest().requiresSecure());
+                if (entorno.acceptsProfiles(org.springframework.core.env.Profiles.of("produccion"))) {
+                        http.redirectToHttps(Customizer.withDefaults());
+                }
                 http
                                 .exceptionHandling(errores -> errores.accessDeniedHandler((request, response, exception) -> {
                                         response.setStatus(HttpServletResponse.SC_FORBIDDEN);
